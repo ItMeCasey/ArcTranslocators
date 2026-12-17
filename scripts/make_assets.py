@@ -20,11 +20,11 @@ FACES = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up":
 
 # color, grain, bevel
 MATERIALS = {
-    "obsidian": ((42, 36, 54), 4, True), "obsidian_hi": ((66, 56, 82), 4, True), "obsidian_deep": ((22, 18, 30), 3, False),
+    "obsidian": ((42, 36, 54), 4, True), "obsidian_hi": ((66, 56, 82), 2, False), "obsidian_deep": ((22, 18, 30), 3, False),
     "violet": ((184, 80, 228), 9, False), "violet_hi": ((238, 186, 252), 6, False), "violet_dark": ((140, 56, 196), 8, False),
-    "copper": ((206, 114, 78), 7, True), "copper_hi": ((230, 152, 104), 6, True), "copper_dark": ((150, 76, 52), 6, True),
+    "copper": ((206, 114, 78), 7, True), "copper_hi": ((230, 152, 104), 2, False), "copper_dark": ((150, 76, 52), 6, True),
     "teal": ((96, 188, 192), 7, False), "teal_hi": ((170, 232, 230), 5, False), "teal_dark": ((40, 108, 122), 5, False),
-    "void": ((28, 46, 50), 3, False), "rust": ((166, 94, 60), 6, True), "rust_dark": ((112, 58, 38), 5, True),
+    "void": ((28, 46, 50), 3, False), "rust": ((166, 94, 60), 2, False), "rust_dark": ((112, 58, 38), 5, True),
     "char": ((64, 53, 47), 4, False), "slate": ((76, 96, 90), 4, True), "ink": ((38, 38, 38), 3, False),
     "spark": ((255, 226, 92), 10, False), "amber": ((240, 164, 48), 9, False),
     "gold": ((232, 188, 88), 7, True), "gold_dark": ((184, 134, 52), 6, True), "steel": ((78, 72, 84), 5, True),
