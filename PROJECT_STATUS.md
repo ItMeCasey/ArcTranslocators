@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-16
-Summary: Faceplates that move items, fluids and power wirelessly between nearby blocks, linked with curved Arc Effects beams; first iteration built on NeoForge 26.3, waiting for Casey to play it.
+Summary: Faceplates that move items, fluids and power wirelessly between nearby blocks, linked with curved Arc Effects beams; approved on NeoForge 26.3, branded, CurseForge project next.
 Spend: none
 
 ## Foundation
@@ -14,10 +14,10 @@ Spend: none
 - [x] Plate models, linker model, upgrade icons, recipes (w:3)
 - [x] Guide book with its own screen: chapters, pictures, recipes (w:3)
 - [x] Unit tests and headless self test pass locally (w:2)
-- [ ] Casey has played it and approved it (w:1)
+- [x] Casey has played it and approved it (w:1)
 
 ## Branding and listing
-- [ ] Icon picked, banners, description and listing (w:2)
+- [x] Icon picked, banners, description and listing (w:2)
 - [ ] CurseForge project created and id recorded (w:1)
 - [ ] Wiki built (w:2)
 - [ ] Wiki live (w:1)

@@ -1,0 +1,18 @@
+{
+  "curseforgeProject": null,
+  "mediaPage": null,
+  "images": [
+    {
+      "file": "translocators.png",
+      "title": "Three translocators",
+      "description": "One each for items, fluids and power. A translocator is a small plate on the side of a block, and linking two makes one the Import and the other the Export.",
+      "uploaded": null
+    },
+    {
+      "file": "linker_and_upgrades.png",
+      "title": "Linker, upgrades and guide",
+      "description": "",
+      "uploaded": null
+    }
+  ]
+}

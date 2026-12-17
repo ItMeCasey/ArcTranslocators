@@ -1,0 +1,218 @@
+<!doctype html>
+<!--
+  Renders the Arc Translocators banners. Each asset is picked by the URL hash, e.g. banners.html#banner.
+  branding/source/render_banners.py screenshots every asset with headless Chrome.
+  The pixel font and sprites below are original to this project.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg0: #0f0e1a; --bg1: #1a1830; --edge: #2e2a46;
+    --gold: #2ec4d6; --gold-hi: #b4f6ff; --gold-lo: #1b7f95;
+    --text: #f4f2ff; --muted: #a9a4c8; --mod: #7aa8ff; --green: #7ed957;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg0); overflow: hidden; }
+  body { font-family: "Bahnschrift", "Segoe UI", sans-serif; color: var(--text); }
+  .stage { position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 18% 40%, rgba(46,196,214,.16), transparent 55%),
+      radial-gradient(ellipse at 85% 70%, rgba(184,80,228,.14), transparent 50%),
+      linear-gradient(160deg, var(--bg1), var(--bg0)); }
+  .stage::before { content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 32px 32px; }
+  .stage > * { position: relative; }
+  canvas { image-rendering: pixelated; display: block; }
+  .icon { image-rendering: pixelated; display: block; filter: drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
+  .tag { font-size: 30px; color: var(--muted); letter-spacing: .5px; }
+  .tag b { color: var(--text); font-weight: 600; }
+  .meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill { font-size: 20px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--edge);
+    background: rgba(255,255,255,.04); color: var(--muted); }
+  .pill.on { color: var(--bg0); background: var(--gold); border-color: var(--gold); font-weight: 600; }
+
+  /* Mock overlay panel, shaped like the mod's dark theme. */
+  .panel { display: inline-flex; flex-direction: column; gap: 8px; min-width: 330px;
+    padding: 14px 18px 16px; border-radius: 6px;
+    background: rgba(16, 14, 28, .94); border: 2px solid #3a3360;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.45); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .name { font-size: 26px; font-weight: 600; line-height: 1; }
+  .mod { font-size: 19px; color: var(--mod); font-style: italic; line-height: 1; margin-top: 4px; }
+  .line { font-size: 20px; color: #d9d6ee; }
+  .line .k { color: var(--muted); }
+  .bar { position: relative; height: 22px; border-radius: 3px; background: #2a2640; overflow: hidden;
+    border: 1px solid #000; }
+  .bar i { position: absolute; inset: 0 auto 0 0; }
+  .bar span { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 8px;
+    font-size: 16px; color: #fff; text-shadow: 1px 1px 0 #000; }
+  .grid { display: flex; gap: 6px; }
+  .slot { position: relative; width: 44px; height: 44px; border-radius: 3px; background: #24203a;
+    display: grid; place-items: center; }
+  .slot b { position: absolute; right: 3px; bottom: 0; font-size: 15px; text-shadow: 1px 1px 0 #000; }
+  .hearts { display: flex; gap: 3px; }
+  .check { color: var(--green); font-weight: 700; }
+  .badge { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+
+  .cap { font-size: 22px; color: var(--muted); margin-top: 14px; }
+  .cap b { display: block; font-size: 26px; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+  /* Theme panels, colors from client/Palette.java. */
+  .tpanel { display: flex; flex-direction: column; gap: 10px; width: 330px; padding: 14px 16px 16px;
+    background: var(--p); color: var(--t); position: relative; }
+  .tpanel.edge { box-shadow: inset 0 0 0 3px var(--e); }
+  .tpanel.rounded { border-radius: 5px; }
+  .tpanel.accent::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--a); }
+  .tpanel.shadow .name, .tpanel.shadow .line { text-shadow: 2px 2px 0 rgba(0,0,0,.55); }
+  .tpanel .name { color: var(--t); }
+  .tpanel .tmod { font-size: 19px; color: var(--s); line-height: 1; margin-top: 4px; }
+  .tpanel .line { color: var(--t); }
+  .tpanel .bar { background: var(--b); border: 0; border-radius: 0; }
+  .tlabel { margin-top: 18px; display: flex; justify-content: center; }
+
+  .tip { display: inline-flex; flex-direction: column; gap: 4px; min-width: 330px; padding: 10px 14px 12px; border-radius: 4px;
+    background: rgba(16, 0, 16, .94); border: 2px solid #3a1f6e; box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.45); }
+  .tip .tt { font-size: 24px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .tip .tl { font-size: 18px; }
+  .tl.hunger { color: #e8a33d; } .tl.sat { color: #ffd966; } .tl.info { color: #aaaaaa; } .tl.dim { color: #8f8fa3; }
+  .tl.best { color: #ffaa00; } .tl.warn { color: #ff8c1a; } .tl.bad { color: #ff5555; } .tl.good { color: #55ff55; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ---------- pixel font (5x7, original) ----------
+const FONT = {
+  A:[".###.","#...#","#...#","#####","#...#","#...#","#...#"],
+  B:["####.","#...#","#...#","####.","#...#","#...#","####."],
+  C:[".###.","#...#","#....","#....","#....","#...#",".###."],
+  D:["####.","#...#","#...#","#...#","#...#","#...#","####."],
+  E:["#####","#....","#....","####.","#....","#....","#####"],
+  F:["#####","#....","#....","####.","#....","#....","#...."],
+  G:[".###.","#...#","#....","#.###","#...#","#...#",".###."],
+  H:["#...#","#...#","#...#","#####","#...#","#...#","#...#"],
+  I:["###",".#.",".#.",".#.",".#.",".#.","###"],
+  J:["..###","...#.","...#.","...#.","#..#.","#..#.",".##.."],
+  K:["#...#","#..#.","#.#..","##...","#.#..","#..#.","#...#"],
+  L:["#....","#....","#....","#....","#....","#....","#####"],
+  M:["#...#","##.##","#.#.#","#.#.#","#...#","#...#","#...#"],
+  N:["#...#","##..#","#.#.#","#..##","#...#","#...#","#...#"],
+  O:[".###.","#...#","#...#","#...#","#...#","#...#",".###."],
+  P:["####.","#...#","#...#","####.","#....","#....","#...."],
+  Q:[".###.","#...#","#...#","#...#","#.#.#","#..#.",".##.#"],
+  R:["####.","#...#","#...#","####.","#.#..","#..#.","#...#"],
+  S:[".####","#....","#....",".###.","....#","....#","####."],
+  T:["#####","..#..","..#..","..#..","..#..","..#..","..#.."],
+  U:["#...#","#...#","#...#","#...#","#...#","#...#",".###."],
+  V:["#...#","#...#","#...#","#...#","#...#",".#.#.","..#.."],
+  W:["#...#","#...#","#...#","#.#.#","#.#.#","##.##","#...#"],
+  X:["#...#","#...#",".#.#.","..#..",".#.#.","#...#","#...#"],
+  Y:["#...#","#...#",".#.#.","..#..","..#..","..#..","..#.."],
+  Z:["#####","....#","...#.","..#..",".#...","#....","#####"],
+  "?":[".###.","#...#","....#","..##.","..#..",".....","..#.."],
+  "!":["#","#","#","#","#",".","#"],
+  ".":[".",".",".",".",".",".","#"],
+  "-":["....","....","....","####","....","....","...."],
+  " ":["...","...","...","...","...","...","..."],
+};
+const BEVEL = ["#b4f6ff","#b4f6ff","#72dfea","#2ec4d6","#2ec4d6","#24a3b6","#1b7f95"];
+const WHITE = ["#ffffff","#ffffff","#f1efff","#e4e1f7","#e4e1f7","#cfcbe6","#b3aed0"];
+
+function pixelText(str, s, colors = BEVEL) {
+  const cols = [];
+  for (const ch of str.toUpperCase()) { const g = FONT[ch] || FONT["?"]; cols.push(g, null); }
+  const w = cols.reduce((n, g) => n + (g ? g[0].length : 1), 0);
+  const c = document.createElement("canvas");
+  c.width = (w + 1) * s; c.height = 8 * s;
+  const x2 = c.getContext("2d");
+  for (const pass of ["shadow", "face"]) {
+    let x = 0;
+    for (const g of cols) {
+      if (!g) { x += 1; continue; }
+      g.forEach((row, y) => [...row].forEach((p, i) => {
+        if (p !== "#") return;
+        if (pass === "shadow") { x2.fillStyle = "#08070f"; x2.fillRect((x + i) * s + s * .6, y * s + s * .6, s, s); }
+        else { x2.fillStyle = colors[y]; x2.fillRect((x + i) * s, y * s, s, s); }
+      }));
+      x += g[0].length;
+    }
+  }
+  return c;
+}
+
+
+// ---------- helpers ----------
+const TEX = "../../neoforge-26.3/src/main/resources/assets/arctranslocators/textures/item/";
+function half(c) { c.style.width = c.width / 2 + "px"; c.style.height = c.height / 2 + "px"; return c; }
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "style" ? (e.style.cssText = v) : e.setAttribute(k, v);
+  for (const k of kids) e.append(k);
+  return e;
+}
+function iconImg(px) { return el("img", {class: "icon", src: "../icon/icon_512.png", width: px, height: px}); }
+function tex(name, px) { return el("img", {src: TEX + name + ".png", width: px, height: px, style: "image-rendering:pixelated"}); }
+function tool(name, px) { return el("img", {src: "../icon/" + name + ".png", style: `width:${px}px;height:${px}px;object-fit:contain`}); }
+function pills(list, style = "") {
+  const m = el("div", {class: "meta", style});
+  for (const [t, on] of list) m.append(el("span", {class: "pill" + (on ? " on" : "")}, t));
+  return m;
+}
+function card(img, title, line, width) {
+  return el("div", {class: "panel", style: `min-width:0;width:${width}px;gap:10px;align-items:center;text-align:center`},
+    img, el("div", {class: "name", style: "color:#b4f6ff"}, title), el("div", {class: "line"}, line));
+}
+function arrow() { return el("div", {style: "font-size:44px;color:#2ec4d6;align-self:center"}, "\u25B6"); }
+const small = "font-size:11px;padding:3px 9px";
+
+function shot(name, px) { return el("img", {src: "../../neoforge-26.3/src/main/resources/assets/arctranslocators/textures/gui/guide/" + name + ".png",
+  style: `width:${px}px;height:${px}px;border:2px solid #3a3360`}); }
+const ASSETS = {
+  banner: [800, 150, (r) => {
+    r.style.cssText += "display:flex;align-items:center;gap:20px;padding:0 24px";
+    r.append(iconImg(104));
+    r.append(el("div", {style: "display:flex;flex-direction:column;align-items:flex-start;gap:11px;flex:1"},
+      half(pixelText("Arc Translocators", 7)),
+      el("div", {class: "tag", style: "font-size:13px;white-space:nowrap"}, "Items, fluids and power between blocks. ", el("b", {}, "No pipes.")),
+      el("div", {class: "meta", style: "gap:6px"},
+        el("span", {class: "pill on", style: small}, "Items"), el("span", {class: "pill", style: small}, "Fluids"), el("span", {class: "pill", style: small}, "Power"))));
+  }],
+  social: [1280, 640, (r) => {
+    r.style.cssText += "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center";
+    r.append(iconImg(230));
+    r.append(pixelText("Arc Translocators", 9));
+    r.append(el("div", {class: "tag"}, "Items, fluids and power between blocks. No pipes."));
+    r.append(pills([["Items", 1], ["Fluids"], ["Power"], ["Upgrades"], ["Filters"]], "justify-content:center"));
+  }],
+  features: [1920, 1080, (r) => {
+    r.style.cssText += "display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 60px;gap:44px";
+    r.append(el("div", {style: "display:flex;align-items:center;gap:30px"}, iconImg(110), pixelText("Arc Translocators", 9)));
+    r.append(el("div", {class: "tag", style: "font-size:34px;text-align:center"}, "Stick a translocator on each block, link them, and watch it move."));
+    r.append(el("div", {style: "display:flex;gap:14px;align-items:stretch"},
+      card(shot("item", 250), "Items", "Between chests, barrels, furnaces and any other inventory.", 330), arrow(),
+      card(shot("fluid", 250), "Fluids", "Between tanks. The beam takes the color of the fluid.", 330), arrow(),
+      card(shot("power", 250), "Power", "FE between generators, batteries and machines.", 330)));
+    r.append(pills([["Up to 8 blocks", 1], ["Many to one"], ["One to many"], ["Filters"], ["Redstone control"], ["MIT license"]]));
+  }],
+};
+for (const [k, label] of Object.entries({features: "Features", how: "How it works", upgrades: "Upgrades", compat: "Compatibility", faq: "FAQ"})) {
+  ASSETS["h_" + k] = [800, 46, (r) => {
+    r.style.cssText += "display:flex;align-items:center;gap:14px;padding:0 16px;border-top:2px solid var(--gold)";
+    r.append(iconImg(30));
+    r.append(half(pixelText(label, 5)));
+  }];
+}
+
+const name = location.hash.slice(1) || "banner";
+const [w, h, build] = ASSETS[name];
+const root = document.getElementById("root");
+root.className = "stage";
+root.style.cssText = `width:${w}px;height:${h}px`;
+build(root);
+</script>
+</body>
+</html>
