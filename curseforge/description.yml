@@ -1,0 +1,63 @@
+folder: ArcTranslocators
+name: Arc Translocators
+discord: https://discord.gg/w5VNh4C4Nz
+wiki: https://itmecasey.com/wiki/arctranslocators/
+summary: Move items, fluids and power between blocks a few steps apart, with no pipes.
+intro: Put a translocator on a chest, tank or machine, another on the block you want to send to, and link the two. Items ride a plasma
+  beam, fluids pour in their own color and power arcs across as lightning.
+sections:
+- header: features
+  title: Features
+  text: '- **Three kinds:** items, fluids and power.
+
+    - **Many to one and one to many,** shared round robin, by priority or first available.
+
+    - **Fits in a one-block gap.**
+
+    - **Filters,** redstone control and an on/off switch.
+
+    - **A guide book** with pictures and recipes.'
+- header: how
+  title: How it works
+  text: '1. Place a translocator on each block.
+
+    2. Sneak and use the first one with the Translocator Linker.
+
+    3. Use the second one with the Linker.
+
+    4. Right-click either for its settings.'
+- header: upgrades
+  title: Upgrades
+  text: '| Upgrade | Items | Fluids | Power |
+
+    |---|---|---|---|
+
+    | None | 1 item/s | 250 mB/s | 250 FE/t |
+
+    | Speed, up to 4 | up to 20x as often | up to 20x as often | up to 16x |
+
+    | Capacity, up to 4 | up to 64 at once | up to 8 buckets at once | up to 64,000 FE/t |
+
+
+    Range upgrades take a link from 3 blocks to 5, and then to 8.'
+- header: compat
+  title: Compatibility
+  text: '- Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core) and [Arc Effects](https://www.curseforge.com/minecraft/mc-mods/arc-effects)
+
+    - Inventories, tanks and Forge Energy storage from other mods
+
+    - BEI, JEI and REI'
+faq:
+- - Do links work across dimensions?
+  - No.
+- - Do they load chunks?
+  - No.
+- - What happens if the destination is full?
+  - The translocator waits. Nothing is voided.
+- - Can I use it in my modpack?
+  - Yes.
+series: Arc
+related:
+- ArcFarming
+- ArcDriller
+- ArcEffects
