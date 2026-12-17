@@ -1,0 +1,114 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+}
+
+base {
+    archivesName = "${mod_id}-fabric-mc${minecraft_version}"
+}
+version = mod_version
+group = mod_group
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+    main {
+        java.srcDir '../common/src/main/java'
+        java.srcDir '../version-26.2/src/main/java'
+        resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-26.2/src/main/resources'
+    }
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+}
+
+loom {
+    runs {
+        client {
+            runDir 'run'
+            if (project.hasProperty('devTools')) {
+                programArgs '--width', '1600', '--height', '900'
+            }
+        }
+        server {
+            runDir 'run'
+            programArg '--nogui'
+        }
+        // Headless self test: gradlew runSelfTest -PdevTools
+        selfTest {
+            server()
+            runDir 'run'
+            vmArg '-Darctranslocators.selftest=true'
+            programArg '--nogui'
+        }
+    }
+}
+
+repositories {
+    maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    // Fabric has no energy standard of its own; this is the one mods use.
+    implementation "teamreborn:energy:5.0.0"
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+processResources {
+    var values = [version: mod_version, minecraft: minecraft_version, mod_name: mod_name, mod_license: mod_license,
+                  mod_authors: mod_authors, mod_description: mod_description]
+    inputs.properties values
+    filesMatching('fabric.mod.json') {
+        expand values
+    }
+}
+
+// The self test and the client tour only build with -PdevTools, so release jars never contain them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDir 'src/dev/java'
+}
+
+// --- Barely Core (bundled) and Arc Effects (required), from the private Maven. Viewers and Jade are compiled against only. ---
+def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+repositories {
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey Maven'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey'; includeGroup 'curse.maven'; includeGroup 'me.shedaniel.cloth' }
+        }
+    }
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+dependencies {
+    implementation "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+    include "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+    implementation "com.itmecasey:arceffects:${minecraft_version}-fabric-${arceffects_version}"
+    compileOnly 'curse.maven:architectury-api-419699:9111315'
+    compileOnly 'curse.maven:jade-324717:8755115'
+    compileOnly 'curse.maven:jei-238222:9352384'
+    compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    if (project.hasProperty('modjsJar')) runtimeOnly files(project.property('modjsJar'))
+}
+// SMWTI has no Fabric build, so its plugin stays out of this one.
+sourceSets.main.java.exclude '**/compat/smwti/**'

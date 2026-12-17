@@ -31,5 +31,5 @@ Spend: none
 ## Ports
 - [x] Port: NeoForge 26.4, 26.2, 26.1.2 (self test and in-game tour) (w:3)
 - [x] Port: NeoForge 1.21.1 (self test and in-game tour, EMI) (w:3)
-- [~] Port: Forge 26.4, 26.3, 26.2, 26.1.2, 1.21.1 (self tests pass) (w:4)
-- [ ] Port: Fabric builds (w:4)
+- [x] Port: Forge 26.4, 26.3, 26.2, 26.1.2, 1.21.1 (self tests, in-game tour on 26.3) (w:4)
+- [x] Port: Fabric 26.4, 26.3, 26.2, 26.1.2, 1.21.1 (self tests, in-game tour on 26.3 and 1.21.1) (w:4)

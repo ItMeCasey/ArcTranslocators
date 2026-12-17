@@ -4,8 +4,14 @@
   "curseforge": {
     "project_id": 1881239,
     "requires": [
-      "barely-core", "arc-effects"
-    ]
+      "barely-core",
+      "arc-effects"
+    ],
+    "requires_by_loader": {
+      "fabric": [
+        "fabric-api"
+      ]
+    }
   },
   "selftest": {
     "task": "runServer",

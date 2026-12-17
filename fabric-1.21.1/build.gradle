@@ -1,0 +1,121 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'fabric-loom' version '1.9.2'
+}
+
+base {
+    archivesName = "${mod_id}-fabric-mc${minecraft_version}"
+}
+version = mod_version
+group = mod_group
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    main {
+        java.srcDir '../common/src/main/java'
+        java.srcDir '../version-1.21.1/src/main/java'
+        // the version's own files come first and win over the shared ones with the same path (the dock model)
+        resources.srcDir '../version-1.21.1/src/main/resources'
+        resources.srcDir '../common/src/main/resources'
+    }
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+}
+
+loom {
+    runs {
+        client {
+            runDir 'run'
+            if (project.hasProperty('devTools')) {
+                programArgs '--width', '1600', '--height', '900'
+            }
+        }
+        server {
+            runDir 'run'
+            programArg '--nogui'
+        }
+        // Headless self test: gradlew runSelfTest -PdevTools
+        selfTest {
+            server()
+            runDir 'run'
+            vmArg '-Darctranslocators.selftest=true'
+            programArg '--nogui'
+        }
+    }
+}
+
+repositories {
+    maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    // Fabric has no energy standard of its own; this is the one mods use.
+    modImplementation "teamreborn:energy:4.1.0"
+    include "teamreborn:energy:4.1.0"
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '2000'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+processResources {
+    var values = [version: mod_version, minecraft: minecraft_version, mod_name: mod_name, mod_license: mod_license,
+                  mod_authors: mod_authors, mod_description: mod_description]
+    inputs.properties values
+    filesMatching('fabric.mod.json') {
+        expand values
+    }
+}
+
+// The self test and the client tour only build with -PdevTools, so release jars never contain them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDir 'src/dev/java'
+}
+
+// --- Barely Core (bundled) and Arc Effects (required), from the private Maven. Viewers and Jade are compiled against only. ---
+def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+repositories {
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey Maven'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey'; includeGroup 'curse.maven'; includeGroup 'me.shedaniel.cloth' }
+        }
+    }
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+dependencies {
+    modImplementation "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+    include "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+    modImplementation "com.itmecasey:arceffects:${minecraft_version}-fabric-${arceffects_version}"
+    compileOnly 'curse.maven:architectury-api-419699:8492726'
+    compileOnly 'curse.maven:emi-580555:8081408'
+    compileOnly 'curse.maven:jade-324717:8591319'
+    compileOnly 'curse.maven:jei-238222:9393327'
+    compileOnly 'curse.maven:roughly-enough-items-310111:6199140'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    if (project.hasProperty('modjsJar')) modLocalRuntime files(project.property('modjsJar'))
+}
+// SMWTI has no Fabric build, so its plugin stays out of this one.
+sourceSets.main.java.exclude '**/compat/smwti/**'
+
+tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }

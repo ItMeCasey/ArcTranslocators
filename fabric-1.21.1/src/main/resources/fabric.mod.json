@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "arctranslocators",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "license": "${mod_license}",
+  "icon": "logo.png",
+  "contact": {
+    "homepage": "https://itmecasey.com/wiki/arctranslocators/",
+    "sources": "https://github.com/ItMeCasey/ArcTranslocators"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.itmecasey.arctranslocators.fabric.FabricEntry"
+    ],
+    "client": [
+      "com.itmecasey.arctranslocators.fabric.FabricClientEntry"
+    ],
+    "jei_mod_plugin": [
+      "com.itmecasey.arctranslocators.compat.jei.TranslocatorsJeiPlugin"
+    ],
+    "jade": [
+      "com.itmecasey.arctranslocators.compat.jade.TranslocatorsJadePlugin"
+    ]
+  },
+  "depends": {
+    "minecraft": "~${minecraft}",
+    "fabric-api": "*",
+    "barelycore": ">=2026.12.8",
+    "arceffects": ">=2026.12.2"
+  },
+  "suggests": {
+    "modjs": ">=2026.12.12"
+  }
+}
