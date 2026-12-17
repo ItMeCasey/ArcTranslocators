@@ -5,5 +5,6 @@
   "repo": "ItMeCasey/ArcTranslocators",
   "private": false,
   "approved": "Create and build",
-  "tested_commit": "5695d63991c17dd837f638cdde9d565d663e45d8"
+  "tested_commit": "5695d63991c17dd837f638cdde9d565d663e45d8",
+  "smoked_commit": "5695d63991c17dd837f638cdde9d565d663e45d8"
 }
