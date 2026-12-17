@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 
@@ -124,8 +123,12 @@ public class PlateMenu extends AbstractContainerMenu {
             if (value > 0) {
                 return BuiltInRegistries.FLUID.getKey(BuiltInRegistries.FLUID.byId(value - 1)).toString();
             }
-            return getCarried().getItem() instanceof BucketItem bucket && bucket.content != Fluids.EMPTY
-                    ? BuiltInRegistries.FLUID.getKey(bucket.content).toString() : "";
+            for (var fluid : BuiltInRegistries.FLUID) {
+                if (fluid != Fluids.EMPTY && net.minecraft.core.registries.BuiltInRegistries.ITEM.getResourceKey(getCarried().getItem()).orElse(null) == fluid.getBucket() && fluid.isSource(fluid.defaultFluidState())) {
+                    return BuiltInRegistries.FLUID.getKey(fluid).toString();
+                }
+            }
+            return "";
         }
         if (kind == Kind.ITEM) {
             if (value > 0) {

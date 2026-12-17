@@ -345,8 +345,8 @@ def main():
         atlas, elements = bake(boxes)
         save(atlas, ASSETS / "textures" / "block" / f"{name}.png")
         write(ASSETS / "models" / "block" / f"{name}.json", {"parent": "minecraft:block/block", "ambientocclusion": False,
-              "gui_light": "front", "textures": {"atlas": f"{ID}:block/{name}", "particle": f"{ID}:block/{name}"}, "elements": elements,
-              "display": {"gui": {"rotation": [90, 0, 0], "scale": [1.45, 1.45, 1.45]}}})
+              "gui_light": "side", "textures": {"atlas": f"{ID}:block/{name}", "particle": f"{ID}:block/{name}"}, "elements": elements,
+              "display": {"gui": {"rotation": [30, 45, 0], "translation": [0, 6.5, 0], "scale": [1.1, 1.1, 1.1]}}})
     for kind in ("item", "fluid", "power"):
         name = f"{kind}_translocator"
         parts = []

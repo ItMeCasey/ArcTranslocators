@@ -104,4 +104,9 @@ public class PlateBlockEntity extends BlockEntity {
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
+
+    /** Forge asks the block entity for this: the items riding its beams are drawn well outside its own space. */
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(worldPosition).inflate(9.0);
+    }
 }

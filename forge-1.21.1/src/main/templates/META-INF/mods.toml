@@ -1,0 +1,48 @@
+modLoader = "javafml"
+loaderVersion = "[0,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+displayURL = "https://itmecasey.com/wiki/arctranslocators/"
+logoFile = "logo.png"
+description = '''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "[52,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "barelycore"
+mandatory = true
+versionRange = "[2026.12.8,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# optional scripting; ModJS runs startup scripts while it loads, so this mod goes first
+[[dependencies.${mod_id}]]
+modId = "modjs"
+mandatory = false
+versionRange = "[2026.12.12,)"
+ordering = "BEFORE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "arceffects"
+mandatory = true
+versionRange = "[2026.12.2,)"
+ordering = "AFTER"
+side = "BOTH"

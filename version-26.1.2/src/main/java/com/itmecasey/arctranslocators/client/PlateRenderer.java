@@ -80,7 +80,7 @@ public final class PlateRenderer implements BlockEntityRenderer<PlateBlockEntity
         }
     }
 
-    @Override
+    // no @Override: only NeoForge has this on the renderer
     public AABB getRenderBoundingBox(PlateBlockEntity plate) {
         return new AABB(plate.getBlockPos()).inflate(9.0);
     }
