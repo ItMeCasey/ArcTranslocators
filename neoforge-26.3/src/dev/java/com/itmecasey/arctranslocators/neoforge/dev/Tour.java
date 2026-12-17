@@ -204,7 +204,7 @@ public final class Tour {
             return;
         }
         then(10, () -> {
-            Minecraft.getInstance().options.hideGui = true;
+            if (!Minecraft.getInstance().gui.hud.isHidden()) { Minecraft.getInstance().gui.hud.toggle(); }
             command("tp @s 2.5 " + (g + 2.2) + " -4.6 0 22");
             onServer(player -> {
                 player.getAbilities().flying = true;
@@ -221,7 +221,7 @@ public final class Tour {
         then(5, () -> command("tp @s 0.5 " + (g + 1.3) + " 6.7 0 52"));
         shot(50, "05_power_import_close");
         then(5, () -> {
-            Minecraft.getInstance().options.hideGui = false;
+            if (Minecraft.getInstance().gui.hud.isHidden()) { Minecraft.getInstance().gui.hud.toggle(); }
             command("tp @s 2.5 " + (g + 2.2) + " -4.6 0 22");
             onServer(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.items().get("translocator_linker"))));
         });
