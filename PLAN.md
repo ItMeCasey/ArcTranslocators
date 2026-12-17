@@ -64,9 +64,9 @@ Casey's concept and orthographic sheets: dark obsidian and purple item plates, c
 
 ## Compatibility (required for the first release)
 
-- [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
-- [ ] SMWTI or Jade, or "adds no blocks or entities"
-- [ ] ModJS global, then the KubeJS bridge and datapack JSON
+- [x] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has): crafting recipes show in them; guide book clicks tested with BEI, JEI and REI on NeoForge 26.3 and EMI on NeoForge 1.21.1
+- [x] SMWTI or Jade: SMWTI seen on NeoForge 26.3, Jade on NeoForge 26.4, 26.3, 26.2 and 26.1.2; not run on Forge or Fabric
+- [x] ModJS global (run on NeoForge 26.3), then the KubeJS bridge (compiled; no KubeJS build for 26.3) and datapack JSON
 
 ## Changes after the first playtest (Casey, 2026-12-16)
 - One translocator per type. Off (unlit) until linked; linking makes From the Import and the target the Export. No Import/Export button.
