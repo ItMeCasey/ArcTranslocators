@@ -33,3 +33,8 @@ Spend: none
 - [x] Port: NeoForge 1.21.1 (self test and in-game tour, EMI) (w:3)
 - [x] Port: Forge 26.4, 26.3, 26.2, 26.1.2, 1.21.1 (self tests, in-game tour on 26.3) (w:4)
 - [x] Port: Fabric 26.4, 26.3, 26.2, 26.1.2, 1.21.1 (self tests, in-game tour on 26.3 and 1.21.1) (w:4)
+
+## Release
+- [x] First release v2026.12.1 on GitHub and uploaded to CurseForge as beta, 15 files (w:2)
+- [~] Live on CurseForge (project is in moderation) (w:1)
+- [x] Discord channels (w:1)

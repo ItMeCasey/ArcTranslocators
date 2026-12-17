@@ -1,3 +1,5 @@
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/w5VNh4C4Nz)
+
 ![Arc Translocators](https://raw.githubusercontent.com/ItMeCasey/ArcTranslocators/main/branding/banners/banner.png)
 
 **Move items, fluids and power between blocks a few steps apart, with no pipes.**
