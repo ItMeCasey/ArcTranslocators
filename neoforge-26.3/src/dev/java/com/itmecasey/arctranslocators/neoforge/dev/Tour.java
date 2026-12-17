@@ -316,11 +316,41 @@ public final class Tour {
             command("tp @s 0.5 " + (g + 4) + " 87.5 0 32");
         });
         shot(160, "18_many_to_one");
+        then(5, () -> {
+            barrel(0, 115);
+            barrel(2, 115);
+            onServer(player -> {
+                ServerLevel level = player.level();
+                // both plates go in the way a player places them: the item, used on each barrel's face
+                place(player, "item_import_translocator", new BlockPos(0, g, 115), Direction.EAST);
+                place(player, "item_export_translocator", new BlockPos(2, g, 115), Direction.WEST);
+                System.out.println("TRANSLOCATORS-TOUR gap block: " + level.getBlockState(new BlockPos(1, g, 115)));
+                PlateBlockEntity space = (PlateBlockEntity) level.getBlockEntity(new BlockPos(1, g, 115));
+                Plate in = space.plate(Direction.WEST);
+                in.upgrades().setItem(0, new ItemStack(ModContent.items().get("speed_upgrade"), 2));
+                in.link(space.plate(Direction.EAST));
+                Container box = (Container) level.getBlockEntity(new BlockPos(0, g, 115));
+                for (int slot = 0; slot < box.getContainerSize(); slot++) {
+                    box.setItem(slot, new ItemStack(Items.DIAMOND, 64));
+                }
+            });
+            command("tp @s 1.5 " + (g + 0.2) + " 112.6 0 24");
+        });
+        shot(140, "20_one_block_gap");
         fpsCheck();
         then(40, () -> {
             System.out.println("TRANSLOCATORS-TOUR done");
             Minecraft.getInstance().stop();
         });
+    }
+
+    private static void place(ServerPlayer player, String name, BlockPos host, Direction face) {
+        ItemStack stack = new ItemStack(ModContent.items().get(name));
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        stack.useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(host).add(face.getUnitVec3().scale(0.5)),
+                        face, host, false)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
     private static int fpsSum;
