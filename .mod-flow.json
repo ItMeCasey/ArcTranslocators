@@ -1,8 +1,9 @@
 {
-  "stage": "created",
+  "stage": "tested",
   "id": "arctranslocators",
   "name": "Arc Translocators",
   "repo": "ItMeCasey/ArcTranslocators",
   "private": false,
-  "approved": "Create and build"
+  "approved": "Create and build",
+  "tested_commit": "5dac31079c08a034fedf579e7c75addd49f616b0"
 }
