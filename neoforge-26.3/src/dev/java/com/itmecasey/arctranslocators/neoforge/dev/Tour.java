@@ -313,9 +313,73 @@ public final class Tour {
             command("tp @s 0.5 " + (g + 4) + " 87.5 0 32");
         });
         shot(160, "18_many_to_one");
+        fpsCheck();
         then(40, () -> {
             System.out.println("TRANSLOCATORS-TOUR done");
             Minecraft.getInstance().stop();
+        });
+    }
+
+    private static int fpsSum;
+    private static int fpsLow;
+    private static int fpsBaseline;
+
+    /** Frame rate from one camera position, first over empty grass and then with 24 busy links in view. */
+    private static void fpsCheck() {
+        then(5, () -> {
+            var options = Minecraft.getInstance().options;
+            options.enableVsync().set(false);
+            options.framerateLimit().set(260);
+            options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+            command("setblock 0 " + (g + 5) + " 130 minecraft:barrier");
+            command("tp @s 0.5 " + (g + 6) + " 130.5 0 32");
+        });
+        sample(160, "no links");
+        then(5, () -> {
+            for (int row = 0; row < 8; row++) {
+                int z = 135 + row * 2;
+                for (int pair = 0; pair < 3; pair++) {
+                    int x = -8 + pair * 6;
+                    barrel(x, z);
+                    put(x, 1, z, true, "down");
+                    barrel(x + 4, z);
+                    put(x + 4, 1, z, false, "down");
+                }
+            }
+            onServer(player -> {
+                for (int row = 0; row < 8; row++) {
+                    int z = 135 + row * 2;
+                    for (int pair = 0; pair < 3; pair++) {
+                        int x = -8 + pair * 6;
+                        link(player.level(), new BlockPos(x, g + 1, z), new BlockPos(x + 4, g + 1, z), new BlockPos(x, g, z));
+                    }
+                }
+            });
+        });
+        shot(150, "19_fps_24_links");
+        sample(20, "24 busy links");
+    }
+
+    /** Lets the scene settle, then reads the game's frame counter once a second for ten seconds. */
+    private static void sample(int settle, String name) {
+        then(settle, () -> {
+            fpsSum = 0;
+            fpsLow = Integer.MAX_VALUE;
+        });
+        for (int i = 0; i < 10; i++) {
+            then(20, () -> {
+                int fps = Minecraft.getInstance().getFps();
+                fpsSum += fps;
+                fpsLow = Math.min(fpsLow, fps);
+            });
+        }
+        then(1, () -> {
+            int average = fpsSum / 10;
+            String against = fpsBaseline == 0 ? "" : " (" + (average * 100 / Math.max(1, fpsBaseline)) + "% of no links)";
+            if (fpsBaseline == 0) {
+                fpsBaseline = average;
+            }
+            System.out.println("TRANSLOCATORS-TOUR fps " + name + ": average " + average + ", lowest " + fpsLow + against);
         });
     }
 

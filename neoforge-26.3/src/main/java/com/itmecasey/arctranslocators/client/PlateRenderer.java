@@ -62,7 +62,7 @@ public final class PlateRenderer implements BlockEntityRenderer<PlateBlockEntity
                 Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.GROUND,
                         plate.getLevel(), null, 0);
                 // grows out of the source and shrinks into the target
-                float scale = 0.8F * Math.min(1.0F, Math.min(t, 1.0F - t) * 6.0F);
+                float scale = 0.4F * Math.min(1.0F, Math.min(t, 1.0F - t) * 6.0F);
                 state.riders.add(new Rider(item, point.subtract(pos.getX(), pos.getY(), pos.getZ()), scale, time * 4.0F + i * 120.0F));
             }
         }
