@@ -45,13 +45,13 @@ public final class PlateRenderer implements BlockEntityRenderer<PlateBlockEntity
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderState.extractBase(plate, state, breakProgress);
         state.riders.clear();
-        if (!plate.isImport() || plate.kind() != Kind.ITEM || plate.getLevel() == null) {
+        if (plate.getLevel() == null || plate.plates().stream().noneMatch(p -> p.isImport() && p.kind() == Kind.ITEM)) {
             return;
         }
         BlockPos pos = plate.getBlockPos();
         float time = plate.getLevel().getGameTime() % 24000L + partialTicks;
         for (Beams.Beam beam : Beams.activeFrom(pos)) {
-            if (beam.what == null || beam.what.isEmpty()) {
+            if (beam.what == null || beam.what.isEmpty() || !beam.items) {
                 continue;
             }
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(beam.what)));

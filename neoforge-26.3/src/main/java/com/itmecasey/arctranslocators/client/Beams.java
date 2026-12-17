@@ -5,7 +5,9 @@ import com.itmecasey.arceffects.api.ArcEffects;
 import com.itmecasey.arceffects.client.ArcEffectsClient;
 import com.itmecasey.arctranslocators.Kind;
 import com.itmecasey.arctranslocators.ModContent;
+import com.itmecasey.arctranslocators.plate.Plate;
 import com.itmecasey.arctranslocators.plate.PlateBlockEntity;
+import com.itmecasey.arctranslocators.plate.PlateRef;
 import com.itmecasey.arctranslocators.plate.PulsePayload;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,7 +37,7 @@ public final class Beams {
     private static final int PLASMA = 0xA94BFF;
     private static final int LIGHTNING = 0x28D8FF;
 
-    private record Key(BlockPos from, BlockPos to) {
+    private record Key(PlateRef from, PlateRef to) {
     }
 
     public static final class Beam {
@@ -43,6 +45,7 @@ public final class Beams {
         public final Vec3 start;
         public final Vec3 end;
         public String what;
+        boolean items;
         long until;
         boolean active;
         String look = "";
@@ -60,7 +63,7 @@ public final class Beams {
             start = face(from, fromHost);
             end = face(to, toHost);
             double length = start.distanceTo(end);
-            double reach = Math.max(0.7, Math.min(2.6, length * 0.4));
+            double reach = length < 1.0 ? length * 0.4 : Math.max(0.7, Math.min(2.6, length * 0.4));
             // plates facing the same way, or each other, still get some bow
             Vec3 lift = fromHost.getAxis().isHorizontal() && toHost.getAxis().isHorizontal() ? new Vec3(0, length * 0.16, 0) : Vec3.ZERO;
             first = start.add(fromHost.getOpposite().getUnitVec3().scale(reach)).add(lift);
@@ -88,8 +91,9 @@ public final class Beams {
         if (level == null) {
             return;
         }
-        if (!(level.getBlockEntity(pulse.from()) instanceof PlateBlockEntity from)
-                || !(level.getBlockEntity(pulse.to()) instanceof PlateBlockEntity to)) {
+        Plate from = PlateBlockEntity.find(level, pulse.from());
+        Plate to = PlateBlockEntity.find(level, pulse.to());
+        if (from == null || to == null) {
             return;
         }
         Beam beam = beam(from, to);
@@ -99,9 +103,11 @@ public final class Beams {
         show(beam, from.kind(), pulse.intensity());
     }
 
-    private static Beam beam(PlateBlockEntity from, PlateBlockEntity to) {
-        return BEAMS.computeIfAbsent(new Key(from.getBlockPos(), to.getBlockPos()),
-                key -> new Beam(key.from(), from.facing(), key.to(), to.facing()));
+    private static Beam beam(Plate from, Plate to) {
+        Beam beam = BEAMS.computeIfAbsent(new Key(from.ref(), to.ref()),
+                key -> new Beam(key.from().pos(), from.facing(), key.to().pos(), to.facing()));
+        beam.items = from.kind() == Kind.ITEM;
+        return beam;
     }
 
     private static void show(Beam beam, Kind kind, int intensity) {
@@ -139,7 +145,7 @@ public final class Beams {
     static List<Beam> activeFrom(BlockPos pos) {
         List<Beam> out = new ArrayList<>();
         for (Map.Entry<Key, Beam> entry : BEAMS.entrySet()) {
-            if (entry.getValue().active && entry.getKey().from().equals(pos)) {
+            if (entry.getValue().active && entry.getKey().from().pos().equals(pos)) {
                 out.add(entry.getValue());
             }
         }
@@ -199,11 +205,16 @@ public final class Beams {
         for (int x = cx - 2; x <= cx + 2; x++) {
             for (int z = cz - 2; z <= cz + 2; z++) {
                 for (BlockEntity entity : level.getChunk(x, z).getBlockEntities().values()) {
-                    if (!(entity instanceof PlateBlockEntity from) || !from.isImport()) {
+                    if (!(entity instanceof PlateBlockEntity space)) {
                         continue;
                     }
-                    for (BlockPos other : from.links()) {
-                        if (!from.inRange(other) || !(level.getBlockEntity(other) instanceof PlateBlockEntity to)) {
+                    for (Plate from : space.plates()) {
+                    if (!from.isImport()) {
+                        continue;
+                    }
+                    for (PlateRef other : from.links()) {
+                        Plate to = PlateBlockEntity.find(level, other);
+                        if (to == null || !from.inRange(other)) {
                             continue;
                         }
                         Beam beam = beam(from, to);
@@ -213,6 +224,7 @@ public final class Beams {
                         beam.active = false;
                         beam.until = ticks + 8;
                         show(beam, from.kind(), 0);
+                    }
                     }
                 }
             }

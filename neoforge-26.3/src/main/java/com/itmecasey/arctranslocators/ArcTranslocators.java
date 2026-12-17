@@ -10,7 +10,7 @@ import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations.Entry;
 import com.itmecasey.barelycore.api.registration.BarelyCoreTabs;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.BlockPos;
+import com.itmecasey.arctranslocators.plate.PlateRef;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -46,9 +46,10 @@ public final class ArcTranslocators {
 
         List<Entry<DataComponentType<?>>> components = new ArrayList<>();
         components.add(new Entry<>(ModInfo.ID, "from", id -> ModContent.FROM));
+        components.add(new Entry<>(ModInfo.ID, "from_face", id -> ModContent.FROM_FACE));
         BarelyCoreRegistrations.registerAll(Registries.DATA_COMPONENT_TYPE, components);
 
-        Menus.PLATE = BarelyCoreMenu.register(ModInfo.ID, "plate", BlockPos.STREAM_CODEC, PlateMenu::new);
+        Menus.PLATE = BarelyCoreMenu.register(ModInfo.ID, "plate", PlateRef.STREAM_CODEC, PlateMenu::new);
 
         BarelyCorePayloads.playToClient(PulsePayload.TYPE, PulsePayload.CODEC, (payload, player) -> PulsePayload.handler.accept(payload));
 

@@ -1,7 +1,8 @@
 package com.itmecasey.arctranslocators.client;
 
 import com.itmecasey.arctranslocators.Kind;
-import com.itmecasey.arctranslocators.plate.PlateBlockEntity;
+import com.itmecasey.arctranslocators.plate.Plate;
+import com.itmecasey.arctranslocators.plate.PlateRef;
 import com.itmecasey.arctranslocators.plate.PlateMenu;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.barelycore.api.client.screen.CoreContainerScreen;
@@ -33,7 +34,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
     private TextButton arbitration;
     private TextButton mode;
     private int page;
-    private List<BlockPos> shownLinks = List.of();
+    private List<PlateRef> shownLinks = List.of();
 
     public PlateScreen(PlateMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
@@ -51,14 +52,14 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
     protected void initWidgets() {
         arbitration = null;
         mode = null;
-        PlateBlockEntity plate = menu.plate();
+        Plate plate = menu.plate();
         if (plate == null) {
             return;
         }
         int x = panelLeft();
         int y = panelTop();
         addRenderableWidget(new RedstoneButton(x + LEFT, y + CONTROLS_Y, 14, () -> {
-            PlateBlockEntity now = menu.plate();
+            Plate now = menu.plate();
             return now == null ? 0 : switch (now.redstone()) {
                 case 1 -> RedstoneButton.WITH_SIGNAL;
                 case 2 -> RedstoneButton.WITHOUT_SIGNAL;
@@ -70,7 +71,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
         if (plate.kind() != Kind.POWER) {
             mode = addRenderableWidget(new TextButton(x + LEFT + 126, y + CONTROLS_Y + 1, 86, Component.empty(),
                     () -> send(PlateMenu.BLACKLIST, 0, 0)));
-            for (int i = 0; i < PlateBlockEntity.FILTERS; i++) {
+            for (int i = 0; i < Plate.FILTERS; i++) {
                 int slot = i;
                 int left = x + 33 + i * 18;
                 Runnable fromCursor = () -> send(PlateMenu.FILTER, slot, 0);
@@ -111,7 +112,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
     }
 
     private String entry(int slot) {
-        PlateBlockEntity plate = menu.plate();
+        Plate plate = menu.plate();
         return plate == null ? "" : plate.filter().get(slot);
     }
 
@@ -125,7 +126,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
         return id.isEmpty() ? Fluids.EMPTY : BuiltInRegistries.FLUID.getValue(Identifier.parse(id));
     }
 
-    private void updateLabels(PlateBlockEntity plate) {
+    private void updateLabels(Plate plate) {
         if (arbitration != null) {
             arbitration.setMessage(text("arbitration." + plate.arbitration()));
         }
@@ -136,7 +137,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
 
     @Override
     protected void updateWidgets() {
-        PlateBlockEntity plate = menu.plate();
+        Plate plate = menu.plate();
         if (plate == null) {
             return;
         }
@@ -150,7 +151,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
     @Override
     protected void drawBackground(Canvas canvas, int mouseX, int mouseY, float partialTick) {
         super.drawBackground(canvas, mouseX, mouseY, partialTick);
-        PlateBlockEntity plate = menu.plate();
+        Plate plate = menu.plate();
         if (plate == null) {
             return;
         }
@@ -171,8 +172,9 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
             if (index >= shownLinks.size()) {
                 break;
             }
-            BlockPos other = shownLinks.get(index);
-            Component line = plate.inRange(other)
+            PlateRef link = shownLinks.get(index);
+            BlockPos other = link.pos();
+            Component line = plate.inRange(link)
                     ? text("link", other.getX(), other.getY(), other.getZ())
                     : text("link.out_of_range", other.getX(), other.getY(), other.getZ());
             canvas.text(line, x + LEFT, y + LINKS_Y + 12 + row * 14, color);

@@ -2,7 +2,10 @@ package com.itmecasey.arctranslocators.neoforge.dev;
 
 import com.itmecasey.arctranslocators.ModContent;
 import com.itmecasey.arctranslocators.Names;
+import com.itmecasey.arctranslocators.plate.Plate;
 import com.itmecasey.arctranslocators.plate.PlateBlockEntity;
+import com.itmecasey.arctranslocators.plate.PlateRef;
+import net.minecraft.core.Direction;
 import com.itmecasey.arctranslocators.plate.PlateMenu;
 import com.itmecasey.arctranslocators.plate.PulsePayload;
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
@@ -72,7 +75,7 @@ public final class Tour {
 
     private static void pulse(ServerLevel level, int z, String what) {
         BlockPos from = new BlockPos(0, g + 1, z);
-        BarelyCorePayloads.sendToTracking(level, from, new PulsePayload(from, new BlockPos(5, g + 1, z), what, 80));
+        BarelyCorePayloads.sendToTracking(level, from, new PulsePayload(new PlateRef(from, Direction.DOWN), new PlateRef(new BlockPos(5, g + 1, z), Direction.DOWN), what, 80));
     }
 
     private static void tick() {
@@ -154,8 +157,8 @@ public final class Tour {
         });
     }
 
-    private static PlateBlockEntity plate(ServerLevel level, int x, int z) {
-        return (PlateBlockEntity) level.getBlockEntity(new BlockPos(x, g + 1, z));
+    private static Plate plate(ServerLevel level, int x, int z) {
+        return ((PlateBlockEntity) level.getBlockEntity(new BlockPos(x, g + 1, z))).plate(Direction.DOWN);
     }
 
     private static void scene() {
@@ -172,7 +175,7 @@ public final class Tour {
         onServer(player -> {
             ServerLevel level = player.level();
             for (int i = 0; i < 3; i++) {
-                PlateBlockEntity in = plate(level, 0, i * 4);
+                Plate in = plate(level, 0, i * 4);
                 in.upgrades().setItem(2, new ItemStack(ModContent.items().get("range_upgrade"), 1));
                 in.link(plate(level, 5, i * 4));
             }
@@ -429,10 +432,10 @@ public final class Tour {
     }
 
     private static void link(ServerLevel level, BlockPos from, BlockPos to, BlockPos source) {
-        PlateBlockEntity in = (PlateBlockEntity) level.getBlockEntity(from);
+        Plate in = ((PlateBlockEntity) level.getBlockEntity(from)).plates().iterator().next();
         in.upgrades().setItem(0, new ItemStack(ModContent.items().get("speed_upgrade"), 2));
         in.upgrades().setItem(2, new ItemStack(ModContent.items().get("range_upgrade"), 2));
-        in.link((PlateBlockEntity) level.getBlockEntity(to));
+        in.link(((PlateBlockEntity) level.getBlockEntity(to)).plates().iterator().next());
         Container box = (Container) level.getBlockEntity(source);
         for (int slot = 0; slot < box.getContainerSize(); slot++) {
             box.setItem(slot, new ItemStack(slot % 2 == 0 ? Items.DIAMOND : Items.GOLD_INGOT, 64));

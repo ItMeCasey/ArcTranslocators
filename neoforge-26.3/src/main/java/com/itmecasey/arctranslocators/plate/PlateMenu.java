@@ -4,7 +4,6 @@ import com.itmecasey.arctranslocators.Kind;
 import com.itmecasey.arctranslocators.Menus;
 import com.itmecasey.arctranslocators.ModContent;
 import java.util.List;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -34,15 +33,15 @@ public class PlateMenu extends AbstractContainerMenu {
     public static final int FILTER = 5;
     private static final int SHIFT = 24;
 
-    private final BlockPos pos;
+    private final PlateRef ref;
     private final Player owner;
     private final int upgradeSlots;
 
-    public PlateMenu(int id, Inventory inventory, BlockPos pos) {
+    public PlateMenu(int id, Inventory inventory, PlateRef ref) {
         super(Menus.PLATE.type(), id);
-        this.pos = pos;
+        this.ref = ref;
         this.owner = inventory.player;
-        PlateBlockEntity plate = plate();
+        Plate plate = plate();
         if (plate == null || plate.isImport()) {
             Container container = plate != null && !owner.level().isClientSide() ? plate.upgrades() : new SimpleContainer(3);
             for (int i = 0; i < 3; i++) {
@@ -61,8 +60,8 @@ public class PlateMenu extends AbstractContainerMenu {
         addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
     }
 
-    public PlateBlockEntity plate() {
-        return owner.level().getBlockEntity(pos) instanceof PlateBlockEntity plate ? plate : null;
+    public Plate plate() {
+        return PlateBlockEntity.find(owner.level(), ref);
     }
 
     public static int button(int action, int slot, int value) {
@@ -71,7 +70,7 @@ public class PlateMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        PlateBlockEntity plate = plate();
+        Plate plate = plate();
         if (plate == null || id < 0) {
             return false;
         }
@@ -136,6 +135,6 @@ public class PlateMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return plate() != null && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 144;
+        return plate() != null && player.distanceToSqr(ref.pos().getX() + 0.5, ref.pos().getY() + 0.5, ref.pos().getZ() + 0.5) <= 144;
     }
 }

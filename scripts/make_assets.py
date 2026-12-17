@@ -381,8 +381,10 @@ def main():
         write(ASSETS / "models" / "block" / f"{name}.json", {"parent": "minecraft:block/block", "ambientocclusion": False,
               "textures": {"atlas": f"{ID}:block/{name}", "particle": f"{ID}:block/{name}"}, "elements": elements,
               "display": {"gui": {"rotation": [60, 45, 0], "translation": [0, 2.5, 0], "scale": [0.68, 0.68, 0.68]}}})
-        write(ASSETS / "blockstates" / f"{name}.json", {"variants": {f"facing={side}": {"model": f"{ID}:block/{name}", **turn}
-              for side, turn in TURNS.items()}})
+        parts = [{"when": {"facing": side}, "apply": {"model": f"{ID}:block/{name}", **turn}} for side, turn in TURNS.items()]
+        parts += [{"when": {"second": other.replace("_translocator", ""), "second_facing": side},
+                   "apply": {"model": f"{ID}:block/{other}", **turn}} for other in PLATES for side, turn in TURNS.items()]
+        write(ASSETS / "blockstates" / f"{name}.json", {"multipart": parts})
         write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:block/{name}"}})
         write(DATA / "loot_table" / "blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1,
               "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": f"{ID}:{name}"}]}],

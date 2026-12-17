@@ -2,17 +2,18 @@ package com.itmecasey.arctranslocators;
 
 import com.itmecasey.arctranslocators.item.GuideBookItem;
 import com.itmecasey.arctranslocators.item.LinkerItem;
+import com.itmecasey.arctranslocators.item.PlateItem;
 import com.itmecasey.arctranslocators.plate.PlateBlock;
 import com.itmecasey.arctranslocators.plate.PlateBlockEntity;
 import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -27,6 +28,9 @@ public final class ModContent {
     public static final DataComponentType<GlobalPos> FROM = DataComponentType.<GlobalPos>builder()
             .persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC).build();
 
+    public static final DataComponentType<Direction> FROM_FACE = DataComponentType.<Direction>builder()
+            .persistent(Direction.CODEC).networkSynchronized(Direction.STREAM_CODEC).build();
+
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
     private static BlockEntityType<PlateBlockEntity> plateType;
@@ -38,7 +42,7 @@ public final class ModContent {
                     .setId(ResourceKey.create(Registries.BLOCK, id(name)))
                     .strength(1.5F).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.POPPED));
             BLOCKS.put(name, block);
-            ITEMS.put(name, new BlockItem(block, props(name).useBlockDescriptionPrefix()));
+            ITEMS.put(name, new PlateItem(block, props(name).useBlockDescriptionPrefix()));
         }
         ITEMS.put("translocator_linker", new LinkerItem(props("translocator_linker").stacksTo(1)));
         ITEMS.put("speed_upgrade", new Item(props("speed_upgrade").stacksTo(Rates.MAX_SPEED)));

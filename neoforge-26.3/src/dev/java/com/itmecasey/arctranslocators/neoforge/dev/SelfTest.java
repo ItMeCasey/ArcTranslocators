@@ -3,6 +3,7 @@ package com.itmecasey.arctranslocators.neoforge.dev;
 import com.itmecasey.arctranslocators.ModContent;
 import com.itmecasey.arctranslocators.Names;
 import com.itmecasey.arctranslocators.plate.PlateBlock;
+import com.itmecasey.arctranslocators.plate.Plate;
 import com.itmecasey.arctranslocators.plate.PlateBlockEntity;
 import com.itmecasey.arctranslocators.plate.PlateMenu;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
@@ -98,6 +99,7 @@ public final class SelfTest {
             level.getChunk(0, 0);
             items(level);
             fluids(level);
+            sharedSpace(level);
             power(level);
             for (String name : Names.ITEMS) {
                 if (!name.equals("test")) {
@@ -113,10 +115,10 @@ public final class SelfTest {
         server.halt(false);
     }
 
-    private static PlateBlockEntity plate(ServerLevel level, BlockPos host, String name) {
+    private static Plate plate(ServerLevel level, BlockPos host, String name) {
         BlockPos pos = host.above();
         level.setBlock(pos, ModContent.blocks().get(name).defaultBlockState().setValue(PlateBlock.FACING, Direction.DOWN), 3);
-        return (PlateBlockEntity) level.getBlockEntity(pos);
+        return ((PlateBlockEntity) level.getBlockEntity(pos)).plate(Direction.DOWN);
     }
 
     private static Container chest(ServerLevel level, BlockPos pos) {
@@ -134,7 +136,7 @@ public final class SelfTest {
         return total;
     }
 
-    private static void upgrade(PlateBlockEntity plate, int slot, int count) {
+    private static void upgrade(Plate plate, int slot, int count) {
         plate.upgrades().setItem(slot, new ItemStack(ModContent.items().get(PlateMenu.UPGRADES.get(slot)), count));
     }
 
@@ -145,13 +147,13 @@ public final class SelfTest {
         Container to = chest(level, b);
         from.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
         from.setItem(1, new ItemStack(Items.COBBLESTONE, 64));
-        PlateBlockEntity in = plate(level, a, "item_import_translocator");
-        PlateBlockEntity out = plate(level, b, "item_export_translocator");
+        Plate in = plate(level, a, "item_import_translocator");
+        Plate out = plate(level, b, "item_export_translocator");
 
         in.operate();
         check("no link moves nothing", count(to, Items.COBBLESTONE) == 0);
-        check("link", in.link(out) == PlateBlockEntity.LinkResult.LINKED);
-        check("link twice", in.link(out) == PlateBlockEntity.LinkResult.EXISTS);
+        check("link", in.link(out) == Plate.LinkResult.LINKED);
+        check("link twice", in.link(out) == Plate.LinkResult.EXISTS);
         in.operate();
         check("base moves one item", count(to, Items.COBBLESTONE) == 1 && count(from, Items.COBBLESTONE) == 127);
         upgrade(in, 1, 4);
@@ -186,8 +188,8 @@ public final class SelfTest {
         // range: move a second export out of reach
         BlockPos far = a.east(6);
         Container farBox = chest(level, far);
-        PlateBlockEntity farOut = plate(level, far, "item_export_translocator");
-        in.unlink(out.getBlockPos());
+        Plate farOut = plate(level, far, "item_export_translocator");
+        in.unlink(out.ref());
         check("unlink clears both ends", in.links().isEmpty() && out.links().isEmpty());
         in.link(farOut);
         from.setItem(0, new ItemStack(Items.GRAVEL, 16));
@@ -218,22 +220,54 @@ public final class SelfTest {
         // many to one, priority on the export
         BlockPos c = a.south(2);
         Container second = chest(level, c);
-        PlateBlockEntity in2 = plate(level, c, "item_import_translocator");
-        check("second import links", in2.link(out) == PlateBlockEntity.LinkResult.LINKED && out.links().size() == 2);
+        Plate in2 = plate(level, c, "item_import_translocator");
+        check("second import links", in2.link(out) == Plate.LinkResult.LINKED && out.links().size() == 2);
         second.setItem(0, new ItemStack(Items.BRICK, 8));
         upgrade(in2, 2, 2);
         in2.operate();
         check("second import delivers when the first is empty-handed", count(to, Items.BRICK) == 1);
 
         // saving
-        var tag = in.saveWithoutMetadata(level.registryAccess());
+        var tag = level.getBlockEntity(in.ref().pos()).saveWithoutMetadata(level.registryAccess());
         check("links are saved", tag.toString().contains("links"));
 
         // breaking
-        level.destroyBlock(in.getBlockPos(), true);
+        level.destroyBlock(in.ref().pos(), true);
         check("breaking removes its links", out.links().size() == 1 && farOut.links().isEmpty());
         // item entities are not queryable this early in a server's life; the plate hands its slots to Containers.dropContents
         check("breaking empties the upgrade slots into the world", in.upgrades().isEmpty());
+    }
+
+    /** Two barrels with one block between them: the Import and the Export both live in that block. */
+    private static void sharedSpace(ServerLevel level) {
+        BlockPos a = new BlockPos(2, 150, 2);
+        BlockPos gap = a.east();
+        BlockPos b = a.east(2);
+        Container from = chest(level, a);
+        Container to = chest(level, b);
+        from.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+        BlockState one = ModContent.blocks().get("item_import_translocator").defaultBlockState().setValue(PlateBlock.FACING, Direction.WEST);
+        level.setBlock(gap, one, 3);
+        PlateBlockEntity space = (PlateBlockEntity) level.getBlockEntity(gap);
+        space.plate(Direction.WEST).setFilter(8, "minecraft:cobblestone");
+        level.setBlock(gap, one.setValue(PlateBlock.SECOND, PlateBlock.Second.ITEM_EXPORT).setValue(PlateBlock.SECOND_FACING, Direction.EAST), 3);
+        check("a second plate joins the space", level.getBlockEntity(gap) == space && space.plates().size() == 2);
+        Plate in = space.plate(Direction.WEST);
+        check("the first plate keeps its settings", in.filter().get(8).equals("minecraft:cobblestone"));
+        Plate out = space.plate(Direction.EAST);
+        check("the two plates differ", in.isImport() && !out.isImport());
+        check("plates in one space link", in.link(out) == Plate.LinkResult.LINKED);
+        in.operate();
+        check("items cross a one-block gap", count(to, Items.COBBLESTONE) == 1);
+        var saved = space.saveWithoutMetadata(level.registryAccess()).toString();
+        check("both plates are saved", saved.contains("west") && saved.contains("east"));
+        level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
+        PlateBlock.dropUnsupported(level.getBlockState(gap), level, gap);
+        BlockState left = level.getBlockState(gap);
+        check("losing one host leaves the other plate", left.is(ModContent.blocks().get("item_import_translocator"))
+                && PlateBlock.faces(left).equals(List.of(Direction.WEST)));
+        check("the plate that stays keeps its settings", ((PlateBlockEntity) level.getBlockEntity(gap)).plate(Direction.WEST)
+                .filter().get(8).equals("minecraft:cobblestone"));
     }
 
     private static void fluids(ServerLevel level) {
@@ -241,8 +275,8 @@ public final class SelfTest {
         BlockPos b = a.east(2);
         level.setBlock(a, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), 3);
         level.setBlock(b, Blocks.CAULDRON.defaultBlockState(), 3);
-        PlateBlockEntity in = plate(level, a, "fluid_import_translocator");
-        PlateBlockEntity out = plate(level, b, "fluid_export_translocator");
+        Plate in = plate(level, a, "fluid_import_translocator");
+        Plate out = plate(level, b, "fluid_export_translocator");
         in.link(out);
         upgrade(in, 1, 1);
         out.setFilter(0, "minecraft:lava");
@@ -262,8 +296,8 @@ public final class SelfTest {
         BarelyCoreBattery source = ((BatteryEntity) level.getBlockEntity(a)).store;
         BarelyCoreBattery sink = ((BatteryEntity) level.getBlockEntity(b)).store;
         source.set(100_000);
-        PlateBlockEntity in = plate(level, a, "power_import_translocator");
-        PlateBlockEntity out = plate(level, b, "power_export_translocator");
+        Plate in = plate(level, a, "power_import_translocator");
+        Plate out = plate(level, b, "power_export_translocator");
         in.link(out);
         in.operate();
         check("base power is 250 FE a tick", sink.amount() == 250 && source.amount() == 99_750);

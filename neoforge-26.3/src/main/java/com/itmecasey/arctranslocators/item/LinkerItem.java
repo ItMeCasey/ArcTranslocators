@@ -1,7 +1,11 @@
 package com.itmecasey.arctranslocators.item;
 
 import com.itmecasey.arctranslocators.ModContent;
+import com.itmecasey.arctranslocators.plate.Plate;
+import com.itmecasey.arctranslocators.plate.PlateBlock;
 import com.itmecasey.arctranslocators.plate.PlateBlockEntity;
+import com.itmecasey.arctranslocators.plate.PlateRef;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -27,21 +31,25 @@ public class LinkerItem extends Item {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer server) {
-            use(server, context.getItemInHand(), plate);
+            use(server, context.getItemInHand(),
+                    plate.plate(PlateBlock.clicked(plate.getBlockState(), plate.getBlockPos(), context.getClickLocation())));
         }
         return InteractionResult.SUCCESS;
     }
 
     /** What the linker does to a plate, on the server. */
-    public static void use(ServerPlayer player, ItemStack linker, PlateBlockEntity plate) {
-        Level level = plate.getLevel();
-        BlockPos pos = plate.getBlockPos();
+    public static void use(ServerPlayer player, ItemStack linker, Plate plate) {
+        Level level = player.level();
+        PlateRef ref = plate.ref();
+        BlockPos pos = ref.pos();
         if (player.isSecondaryUseActive()) {
             linker.set(ModContent.FROM, GlobalPos.of(level.dimension(), pos));
+            linker.set(ModContent.FROM_FACE, ref.face());
             say(player, "from", pos.getX(), pos.getY(), pos.getZ());
             return;
         }
         GlobalPos from = linker.get(ModContent.FROM);
+        Direction fromFace = linker.getOrDefault(ModContent.FROM_FACE, Direction.DOWN);
         if (from == null) {
             plate.open(player);
             return;
@@ -50,11 +58,12 @@ public class LinkerItem extends Item {
             say(player, "other_dimension");
             return;
         }
-        if (from.pos().equals(pos)) {
+        if (from.pos().equals(pos) && fromFace == ref.face()) {
             plate.open(player);
             return;
         }
-        if (!level.isLoaded(from.pos()) || !(level.getBlockEntity(from.pos()) instanceof PlateBlockEntity source)) {
+        Plate source = PlateBlockEntity.find(level, new PlateRef(from.pos(), fromFace));
+        if (source == null) {
             linker.remove(ModContent.FROM);
             say(player, "from_missing");
             return;
@@ -67,10 +76,10 @@ public class LinkerItem extends Item {
             say(player, plate.isImport() ? "both_import" : "both_export");
             return;
         }
-        PlateBlockEntity in = source.isImport() ? source : plate;
-        PlateBlockEntity out = source.isImport() ? plate : source;
+        Plate in = source.isImport() ? source : plate;
+        Plate out = source.isImport() ? plate : source;
         switch (in.link(out)) {
-            case LINKED -> say(player, in.inRange(out.getBlockPos()) ? "linked" : "linked_out_of_range");
+            case LINKED -> say(player, in.inRange(out.ref()) ? "linked" : "linked_out_of_range");
             case EXISTS -> say(player, "already_linked");
             case FULL -> say(player, "links_full");
         }
