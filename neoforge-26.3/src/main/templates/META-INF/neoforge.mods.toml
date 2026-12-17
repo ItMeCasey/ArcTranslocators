@@ -38,3 +38,10 @@ description='''${mod_description}'''
     versionRange="[${arceffects_version},)"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="modjs"
+    type="optional"
+    versionRange="[2026.12.12,)"
+    ordering="BEFORE"
+    side="BOTH"

@@ -10,7 +10,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 @Mod(ModInfo.ID)
 public final class NeoForgeEntry {
     public NeoForgeEntry() {
-        ArcTranslocators.init();
+        ArcTranslocators.init(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get());
         boolean client = FMLEnvironment.getDist() == Dist.CLIENT;
         if (client) {
             TranslocatorsClient.init();

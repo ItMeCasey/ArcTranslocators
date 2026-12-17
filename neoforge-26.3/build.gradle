@@ -74,7 +74,13 @@ dependencies {
     compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
     compileOnly 'curse.maven:architectury-api-419699:9111315'
+    // in-world info: compiled against, loaded by SMWTI or Jade when installed
+    compileOnly 'com.itmecasey:smwti-api:26.3-neoforge-2026.11.3'
+    compileOnly 'curse.maven:jade-324717:9042207'
     def devMods = (project.findProperty('devMods') ?: '').toString().split(',')
+    if (devMods.contains('jade')) runtimeOnly 'curse.maven:jade-324717:9042207'
+    if (project.hasProperty('smwtiJar')) runtimeOnly files(project.property('smwtiJar'))
+    if (project.hasProperty('modjsJar')) runtimeOnly files(project.property('modjsJar'))
     if (devMods.contains('jei')) runtimeOnly 'curse.maven:jei-238222:9453343'
     if (devMods.contains('rei')) {
         runtimeOnly 'curse.maven:roughly-enough-items-310111:9090699'

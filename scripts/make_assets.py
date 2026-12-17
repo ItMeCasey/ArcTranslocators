@@ -272,6 +272,7 @@ LANG = {
     "gui.arctranslocators.arbitration.1": "Priority",
     "gui.arctranslocators.arbitration.2": "First available",
     "gui.arctranslocators.guide": "Guide",
+    "info.arctranslocators.switched_off": "Switched off",
     "gui.arctranslocators.filter": "Filter",
     "gui.arctranslocators.import": "Import",
     "gui.arctranslocators.export": "Export",

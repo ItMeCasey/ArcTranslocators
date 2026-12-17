@@ -218,6 +218,18 @@ public final class Tour {
             });
         });
         shot(120, "01_beams");
+        // a close look with the HUD on, for SMWTI or Jade when one of them is installed
+        then(5, () -> {
+            if (Minecraft.getInstance().gui.hud.isHidden()) {
+                Minecraft.getInstance().gui.hud.toggle();
+            }
+            command("tp @s 0.5 " + (g + 1.2) + " -1.5 0 48");
+        });
+        shot(80, "00_info");
+        then(5, () -> {
+            Minecraft.getInstance().gui.hud.toggle();
+            command("tp @s 2.5 " + (g + 2.2) + " -4.6 0 22");
+        });
         then(2, () -> fluidShown = "minecraft:lava");
         shot(70, "21_lava");
         then(2, () -> fluidShown = "minecraft:water");

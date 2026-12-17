@@ -1,6 +1,9 @@
 package com.itmecasey.arctranslocators.neoforge.dev;
 
 import com.itmecasey.arctranslocators.ModContent;
+import com.itmecasey.arctranslocators.compat.InfoLines;
+import com.itmecasey.arctranslocators.script.KubeJsBridge;
+import com.itmecasey.arctranslocators.script.TranslocatorApi;
 import com.itmecasey.arctranslocators.Names;
 import com.itmecasey.arctranslocators.plate.PlateBlock;
 import com.itmecasey.arctranslocators.plate.Plate;
@@ -101,6 +104,7 @@ public final class SelfTest {
             fluids(level);
             sharedSpace(level);
             modes(level);
+            scripting(server, level);
             power(level);
             for (String name : Names.ITEMS) {
                 if (!name.equals("test")) {
@@ -301,6 +305,44 @@ public final class SelfTest {
         check("switched back on moves again", count(sink, Items.COAL) > 0);
         in.unlink(out.ref());
         check("unlinking turns both off", in.mode() == PlateBlock.Mode.OFF && out.mode() == PlateBlock.Mode.OFF);
+    }
+
+    /** What scripts and the in-world info mods see. */
+    private static void scripting(MinecraftServer server, ServerLevel level) throws Exception {
+        BlockPos a = new BlockPos(2, 170, 2);
+        BlockPos b = a.east(2);
+        Container from = chest(level, a);
+        chest(level, b);
+        from.setItem(0, new ItemStack(Items.EMERALD, 4));
+        Plate in = plate(level, a, "item_translocator");
+        Plate out = plate(level, b, "item_translocator");
+        TranslocatorApi api = new TranslocatorApi("TEST");
+        List<String> seen = new java.util.ArrayList<>();
+        for (String name : api.events()) {
+            api.on(name, event -> seen.add(event.get("event") + ":" + event.get("kind") + ":" + event.get("what") + ":" + event.get("amount")));
+        }
+        check("an unknown script event is refused", !api.on("nope", event -> {
+        }));
+        in.link(out);
+        check("scripts hear a link", seen.contains("link:item::0"));
+        in.operate();
+        check("scripts hear a transfer", seen.contains("transfer:item:minecraft:emerald:1"));
+        BlockPos pos = in.ref().pos();
+        var views = api.at(pos.getX(), pos.getY(), pos.getZ());
+        check("scripts read a translocator", views.size() == 1 && "import".equals(views.get(0).get("mode")) && "item".equals(views.get(0).get("kind")));
+        check("scripts read nothing from air", api.at(0, 300, 0).isEmpty());
+        check("in-world info has a line per translocator", InfoLines.lines(level.getBlockEntity(pos)).size() == 1);
+        api.on("link", event -> {
+            throw new IllegalStateException("a broken script");
+        });
+        in.unlink(out.ref());
+        check("scripts hear an unlink", seen.contains("unlink:item::0"));
+        in.link(out);
+        check("a failing listener does not stop a link", in.links().size() == 1);
+        api.clearListeners();
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("arctranslocators-kubejs");
+        check("the KubeJS helper script is written", KubeJsBridge.writeHelper(dir)
+                && java.nio.file.Files.readString(dir.resolve("kubejs/startup_scripts/arctranslocators.js")).contains("global.ArcTranslocators"));
     }
 
     private static void fluids(ServerLevel level) {

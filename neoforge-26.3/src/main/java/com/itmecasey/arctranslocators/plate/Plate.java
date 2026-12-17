@@ -4,6 +4,7 @@ import com.itmecasey.arctranslocators.Kind;
 import com.itmecasey.arctranslocators.Menus;
 import com.itmecasey.arctranslocators.ModContent;
 import com.itmecasey.arctranslocators.Rates;
+import com.itmecasey.arctranslocators.script.ScriptEvents;
 import com.itmecasey.barelycore.api.compat.BarelyCoreEnergyStorage;
 import com.itmecasey.barelycore.api.compat.BarelyCoreFluidStack;
 import com.itmecasey.barelycore.api.compat.BarelyCoreFluidStorage;
@@ -176,13 +177,25 @@ public final class Plate {
         }
         setMode(PlateBlock.Mode.IMPORT);
         export.setMode(PlateBlock.Mode.EXPORT);
+        event("link", me, other, "", 0);
         owner.sync();
         export.owner.sync();
         return LinkResult.LINKED;
     }
 
+    private void event(String name, PlateRef from, PlateRef to, String what, int amount) {
+        ScriptEvents.fire(name, kind().id, xyz(from), xyz(to), what, amount);
+    }
+
+    private static int[] xyz(PlateRef ref) {
+        return new int[] {ref.pos().getX(), ref.pos().getY(), ref.pos().getZ()};
+    }
+
     public void unlink(PlateRef other) {
-        links.remove(other);
+        if (links.remove(other)) {
+            boolean importing = isImport();
+            event("unlink", importing ? ref() : other, importing ? other : ref(), "", 0);
+        }
         Plate peer = at(level(), other);
         if (peer != null && peer.links.remove(ref())) {
             peer.refreshMode();
@@ -430,6 +443,7 @@ public final class Plate {
     private void delivered(ServerLevel server, Plate target, String what, int moved, int batch) {
         long now = server.getGameTime();
         target.served.put(ref(), now);
+        event("transfer", ref(), target.ref(), what, moved);
         if (arbitration == ROUND_ROBIN) {
             cursor++;
         }
