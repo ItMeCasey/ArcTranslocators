@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Project ID | not created yet |
+| Project ID | 1881239 |
 | Name | Arc Translocators |
 | Slug | arc-translocators |
 | Logo | `branding/icon/icon_512.png` |
