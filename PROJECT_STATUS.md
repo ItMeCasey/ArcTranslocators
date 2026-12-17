@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-16
-Summary: Faceplates that move items, fluids and power wirelessly between nearby blocks, linked with curved Arc Effects beams; approved on NeoForge 26.3, branded, CurseForge project next.
+Updated: 2026-12-17
+Summary: Faceplates that move items, fluids and power wirelessly between nearby blocks, linked with curved Arc Effects beams; approved on NeoForge 26.3, branded, CurseForge project created, wiki next.
 Spend: none
 
 ## Foundation
@@ -18,7 +18,7 @@ Spend: none
 
 ## Branding and listing
 - [x] Icon picked, banners, description and listing (w:2)
-- [ ] CurseForge project created and id recorded (w:1)
+- [x] CurseForge project created and id recorded (w:1)
 - [ ] Wiki built (w:2)
 - [ ] Wiki live (w:1)
 

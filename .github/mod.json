@@ -4,7 +4,7 @@
   "curseforge": {
     "project_id": 1881239,
     "requires": [
-      "barely-core"
+      "barely-core", "arc-effects"
     ]
   },
   "selftest": {
