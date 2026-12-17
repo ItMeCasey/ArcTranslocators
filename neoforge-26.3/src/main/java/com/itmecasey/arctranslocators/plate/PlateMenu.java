@@ -19,10 +19,10 @@ import net.minecraft.world.level.material.Fluids;
 public class PlateMenu extends AbstractContainerMenu {
     public static final List<String> UPGRADES = List.of("speed_upgrade", "capacity_upgrade", "range_upgrade");
     public static final int UPGRADE_X = 8;
-    public static final int UPGRADE_Y = 64;
     public static final int UPGRADE_STEP = 56;
     public static final int INVENTORY_X = 8;
-    public static final int INVENTORY_Y = 150;
+    public static final int LINK_ROWS = 3;
+    public static final int LINK_ROW = 14;
 
     public static final int REDSTONE = 0;
     public static final int ARBITRATION = 1;
@@ -31,22 +31,41 @@ public class PlateMenu extends AbstractContainerMenu {
     public static final int RAISE = 4;
     /** Set filter place n from the carried stack (value 0) or from a registry number plus one. */
     public static final int FILTER = 5;
+    public static final int SWITCH = 6;
     private static final int SHIFT = 24;
 
     private final PlateRef ref;
     private final Player owner;
     private final int upgradeSlots;
+    /** Where each part of the screen starts. Parts a translocator does not have take no room. */
+    public final int filterY;
+    public final int upgradeY;
+    public final int linksY;
+    public final int inventoryY;
 
     public PlateMenu(int id, Inventory inventory, PlateRef ref) {
         super(Menus.PLATE.type(), id);
         this.ref = ref;
         this.owner = inventory.player;
         Plate plate = plate();
-        if (plate == null || plate.mode() != PlateBlock.Mode.EXPORT) {
+        int y = 40;
+        filterY = y;
+        if (plate == null || plate.kind() != Kind.POWER) {
+            y += 22;
+        }
+        upgradeY = y;
+        boolean hasUpgrades = plate == null || plate.mode() != PlateBlock.Mode.EXPORT;
+        if (hasUpgrades) {
+            y += 22;
+        }
+        linksY = y;
+        y += 11 + Math.min(LINK_ROWS, plate == null ? 0 : plate.links().size()) * LINK_ROW;
+        inventoryY = y + 4;
+        if (hasUpgrades) {
             Container container = plate != null && !owner.level().isClientSide() ? plate.upgrades() : new SimpleContainer(3);
             for (int i = 0; i < 3; i++) {
                 String name = UPGRADES.get(i);
-                addSlot(new Slot(container, i, UPGRADE_X + i * UPGRADE_STEP, UPGRADE_Y) {
+                addSlot(new Slot(container, i, UPGRADE_X + i * UPGRADE_STEP, upgradeY) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return stack.is(ModContent.items().get(name));
@@ -57,7 +76,7 @@ public class PlateMenu extends AbstractContainerMenu {
         } else {
             upgradeSlots = 0;
         }
-        addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
+        addStandardInventorySlots(inventory, INVENTORY_X, inventoryY);
     }
 
     public Plate plate() {
@@ -85,8 +104,13 @@ public class PlateMenu extends AbstractContainerMenu {
                     return false;
                 }
                 plate.unlink(plate.links().get(value));
+                // one row less, and maybe upgrade slots again: the screen is laid out anew
+                if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+                    plate.open(server);
+                }
             }
             case RAISE -> plate.raise(value);
+            case SWITCH -> plate.toggleOn();
             case FILTER -> plate.setFilter(slot, filterId(plate.kind(), value));
             default -> {
                 return false;

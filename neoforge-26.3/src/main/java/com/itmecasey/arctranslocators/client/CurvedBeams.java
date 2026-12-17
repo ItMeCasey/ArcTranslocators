@@ -2,6 +2,8 @@ package com.itmecasey.arctranslocators.client;
 
 import com.itmecasey.arceffects.core.Canvas;
 import com.itmecasey.arceffects.core.Catalog;
+import com.itmecasey.arceffects.core.Ctx;
+import com.itmecasey.arceffects.core.V;
 import com.itmecasey.arceffects.core.Spec;
 import com.itmecasey.arceffects.core.Styles;
 import com.itmecasey.arceffects.core.Tune;
@@ -18,6 +20,12 @@ final class CurvedBeams {
     static final int MARK = 4242;
 
     private CurvedBeams() {
+    }
+
+    /** The water style rings out where a drip lands. Told that the ground is far below, its drips fall and never land. */
+    private static Ctx withoutGround(Ctx c) {
+        Ctx.World nowhere = (from, to) -> new Ctx.Hit(from.add(0, -100_000, 0), V.UP);
+        return new Ctx(c.spec(), c.points(), c.age(), c.left(), c.seed(), nowhere, c.clock());
     }
 
     private static void shape(Method method, Canvas g, double spread, int halo, int body, int core) {
@@ -46,7 +54,7 @@ final class CurvedBeams {
                 Tune tune = s.tune();
                 double alpha = c.fade() * tune.strength();
                 shape(shape, g, tune.spread(), tune.halo(), tune.body(), tune.core());
-                Styles.ALL.get(s.style()).draw(g, c, c.points(), s.width(), alpha);
+                Styles.ALL.get(s.style()).draw(g, s.style().equals("water") ? withoutGround(c) : c, c.points(), s.width(), alpha);
                 shape(shape, g, 1, -1, -1, -1);
                 g.spark(c.points().get(0), 0.22 * s.width(), c.color(), alpha);
                 g.spark(c.points().get(c.points().size() - 1), 0.4 * s.width(), c.color(), alpha);

@@ -397,11 +397,20 @@ def main():
               "display": {"gui": {"rotation": [60, 45, 0], "translation": [0, 2.5, 0], "scale": [0.68, 0.68, 0.68]}}})
     for kind in ("item", "fluid", "power"):
         name = f"{kind}_translocator"
-        parts = [{"when": {"facing": side, "mode": mode},
-                  "apply": {"model": f"{ID}:block/{kind}_{mode}_translocator", **turn}}
-                 for mode in ("off", "import", "export") for side, turn in TURNS.items()]
-        parts += [{"when": {"second": other.replace("_translocator", ""), "second_facing": side},
-                   "apply": {"model": f"{ID}:block/{other}", **turn}} for other in PLATES for side, turn in TURNS.items()]
+        parts = []
+        for mode in ("off", "import", "export"):
+            for side, turn in TURNS.items():
+                for on in ("true", "false"):
+                    look = mode if on == "true" else "off"
+                    parts.append({"when": {"facing": side, "mode": mode, "on": on},
+                                  "apply": {"model": f"{ID}:block/{kind}_{look}_translocator", **turn}})
+        for other in PLATES:
+            second = other.replace("_translocator", "")
+            for side, turn in TURNS.items():
+                for on in ("true", "false"):
+                    model = other if on == "true" else second.split("_")[0] + "_off_translocator"
+                    parts.append({"when": {"second": second, "second_facing": side, "second_on": on},
+                                  "apply": {"model": f"{ID}:block/{model}", **turn}})
         write(ASSETS / "blockstates" / f"{name}.json", {"multipart": parts})
         write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:block/{kind}_import_translocator"}})
         write(DATA / "loot_table" / "blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1,

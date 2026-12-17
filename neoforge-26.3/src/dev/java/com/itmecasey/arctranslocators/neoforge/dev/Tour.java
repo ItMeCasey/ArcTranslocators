@@ -163,6 +163,8 @@ public final class Tour {
     }
 
     private static void scene() {
+        command("setblock 2 " + g + " -1 minecraft:barrel");
+        command("setblock 2 " + (g + 1) + " -1 arctranslocators:item_translocator[facing=down]");
         String[] kinds = {"item", "fluid", "power"};
         String[] hosts = {"minecraft:barrel", "minecraft:glass", "minecraft:blast_furnace"};
         for (int i = 0; i < 3; i++) {
@@ -233,7 +235,17 @@ public final class Tour {
             onServer(player -> player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.items().get("translocator_linker"))));
         });
         shot(70, "06_linker_held");
-        then(5, () -> onServer(player -> plate(player.level(), 0, 0).open(player)));
+        then(5, () -> onServer(player -> {
+            // settings open on a plain right click, here with a stick in hand
+            BlockPos pos = new BlockPos(0, g + 1, 0);
+            ItemStack linker = player.getMainHandItem().copy();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+            var state = player.level().getBlockState(pos);
+            state.useItemOn(player.getMainHandItem(), player.level(), player, InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos).add(0, 0.15, 0), Direction.UP, pos, false));
+            System.out.println("TRANSLOCATORS-TOUR right click with a stick opened settings: " + (player.containerMenu instanceof PlateMenu));
+            player.setItemInHand(InteractionHand.MAIN_HAND, linker);
+        }));
         shot(40, "07_gui_import");
         then(5, () -> Minecraft.getInstance().player.closeContainer());
         then(10, () -> onServer(player -> plate(player.level(), 5, 4).open(player)));

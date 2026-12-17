@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -49,6 +50,9 @@ public class PlateBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> SECOND_FACING = EnumProperty.create("second_facing", Direction.class);
     /** What the plate on the FACING side is doing. The second plate's mode is part of {@link Second}. */
     public static final EnumProperty<Mode> MODE = EnumProperty.create("mode", Mode.class);
+    /** The switch in the settings, for each of the two plates a space can hold. */
+    public static final BooleanProperty ON = BooleanProperty.create("on");
+    public static final BooleanProperty SECOND_ON = BooleanProperty.create("second_on");
     private static final Map<Direction, VoxelShape> SHAPES = shapes();
 
     private final Kind kind;
@@ -56,7 +60,7 @@ public class PlateBlock extends Block implements EntityBlock {
     public PlateBlock(Kind kind, Properties properties) {
         super(properties);
         this.kind = kind;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(MODE, Mode.OFF).setValue(SECOND, Second.NONE)
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(MODE, Mode.OFF).setValue(ON, true).setValue(SECOND_ON, true).setValue(SECOND, Second.NONE)
                 .setValue(SECOND_FACING, Direction.DOWN));
     }
 
@@ -119,6 +123,10 @@ public class PlateBlock extends Block implements EntityBlock {
         return face == state.getValue(FACING) ? state.setValue(MODE, mode) : state.setValue(SECOND, Second.of(kind(state, face), mode));
     }
 
+    public static BooleanProperty onProperty(BlockState state, Direction face) {
+        return face == state.getValue(FACING) ? ON : SECOND_ON;
+    }
+
     /** Which of the plates in this space a click at that point was meant for. */
     public static Direction clicked(BlockState state, BlockPos pos, Vec3 hit) {
         Direction best = state.getValue(FACING);
@@ -147,7 +155,7 @@ public class PlateBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, MODE, SECOND, SECOND_FACING);
+        builder.add(FACING, MODE, ON, SECOND, SECOND_FACING, SECOND_ON);
     }
 
     @Override
@@ -214,7 +222,7 @@ public class PlateBlock extends Block implements EntityBlock {
         // taken out of the old block entity first, so changing the block does not drop or unlink the plate that stays
         entity.forget(kept);
         entity.forget(gone);
-        level.setBlock(pos, keptBlock.defaultBlockState().setValue(FACING, kept).setValue(MODE, mode(level.getBlockState(pos), kept)), 3);
+        level.setBlock(pos, keptBlock.defaultBlockState().setValue(FACING, kept).setValue(MODE, mode(level.getBlockState(pos), kept)).setValue(ON, state.getValue(onProperty(state, kept))), 3);
         if (level.getBlockEntity(pos) instanceof PlateBlockEntity now) {
             now.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
             now.plate(kept).refreshMode();

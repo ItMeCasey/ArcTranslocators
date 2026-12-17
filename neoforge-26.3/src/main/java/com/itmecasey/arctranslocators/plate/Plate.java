@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -219,6 +220,16 @@ public final class Plate {
         }
     }
 
+    public boolean on() {
+        return owner.getBlockState().getValue(PlateBlock.onProperty(owner.getBlockState(), face));
+    }
+
+    public void toggleOn() {
+        BlockState state = owner.getBlockState();
+        level().setBlock(owner.getBlockPos(), state.cycle(PlateBlock.onProperty(state, face)), Block.UPDATE_ALL);
+        owner.sync();
+    }
+
     public void raise(int index) {
         if (index > 0 && index < links.size()) {
             Collections.swap(links, index, index - 1);
@@ -278,6 +289,9 @@ public final class Plate {
     }
 
     private boolean enabled() {
+        if (!on()) {
+            return false;
+        }
         return switch (redstone) {
             case 1 -> level().hasNeighborSignal(owner.getBlockPos());
             case 2 -> !level().hasNeighborSignal(owner.getBlockPos());

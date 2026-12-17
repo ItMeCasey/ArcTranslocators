@@ -11,6 +11,7 @@ import com.itmecasey.barelycore.api.client.widget.GhostFluidSlot;
 import com.itmecasey.barelycore.api.client.widget.GhostSlot;
 import com.itmecasey.barelycore.api.client.widget.GlyphButton;
 import com.itmecasey.barelycore.api.client.widget.RedstoneButton;
+import com.itmecasey.barelycore.api.client.widget.SlideSwitch;
 import com.itmecasey.barelycore.api.gui.Glyph;
 import com.itmecasey.barelycore.api.theme.Theme.Color;
 import java.util.List;
@@ -26,14 +27,11 @@ import net.minecraft.world.level.material.Fluids;
 /** A translocator's settings: a row of glyph buttons, the filter, the upgrades under it, then its links. */
 public class PlateScreen extends CoreContainerScreen<PlateMenu> {
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 230;
     private static final int LEFT = 8;
     private static final int BUTTON = 16;
     private static final int CONTROLS_Y = 20;
-    private static final int FILTER_Y = 41;
-    private static final int LINKS_Y = 88;
-    private static final int ROWS = 3;
-    private static final int ROW = 14;
+    private static final int ROWS = PlateMenu.LINK_ROWS;
+    private static final int ROW = PlateMenu.LINK_ROW;
     private static final Glyph[] SHARING = {Glyph.DIST_ROUND_ROBIN, Glyph.DIST_FIRST_TO_LAST, Glyph.PLAY};
 
     private int page;
@@ -41,7 +39,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
     private String shownState = "";
 
     public PlateScreen(PlateMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, WIDTH, HEIGHT);
+        super(menu, inventory, title, WIDTH, menu.inventoryY + 82);
     }
 
     private static Component text(String key, Object... args) {
@@ -88,14 +86,18 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
                 int left = x + 7 + i * 18;
                 Runnable fromCursor = () -> send(PlateMenu.FILTER, slot, 0);
                 if (plate.kind() == Kind.ITEM) {
-                    addRenderableWidget(new GhostSlot(left, y + FILTER_Y, () -> item(slot), ItemStack.EMPTY, fromCursor, text("filter"))
+                    addRenderableWidget(new GhostSlot(left, y + menu.filterY, () -> item(slot), ItemStack.EMPTY, fromCursor, text("filter"))
                             .onDrop(stack -> send(PlateMenu.FILTER, slot, BuiltInRegistries.ITEM.getId(stack.getItem()) + 1)));
                 } else {
-                    addRenderableWidget(new GhostFluidSlot(left, y + FILTER_Y, () -> fluid(slot), fromCursor, text("filter"))
+                    addRenderableWidget(new GhostFluidSlot(left, y + menu.filterY, () -> fluid(slot), fromCursor, text("filter"))
                             .onDrop(fluid -> send(PlateMenu.FILTER, slot, BuiltInRegistries.FLUID.getId(fluid) + 1)));
                 }
             }
         }
+        addRenderableWidget(new SlideSwitch(x + LEFT + (plate.kind() == Kind.POWER ? 42 : 62), y + CONTROLS_Y + 2, () -> {
+            Plate now = menu.plate();
+            return now != null && now.on();
+        }, () -> send(PlateMenu.SWITCH, 0, 0), Component.empty()));
         shownLinks = List.copyOf(plate.links());
         int pages = pages();
         page = Math.min(page, pages - 1);
@@ -104,15 +106,15 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
             if (index >= shownLinks.size()) {
                 break;
             }
-            int top = LINKS_Y + 11 + row * ROW;
+            int top = menu.linksY + 11 + row * ROW;
             if (index > 0) {
                 glyph(WIDTH - 36, top, 12, Glyph.PRIORITY_UP, text("link.up"), () -> send(PlateMenu.RAISE, 0, index));
             }
             glyph(WIDTH - 20, top, 12, Glyph.TRASH, text("link.remove"), () -> send(PlateMenu.UNLINK, 0, index));
         }
         if (pages > 1) {
-            glyph(WIDTH - 36, LINKS_Y - 2, 12, Glyph.CHEVRON_LEFT, text("previous"), () -> turn(-1));
-            glyph(WIDTH - 20, LINKS_Y - 2, 12, Glyph.CHEVRON_RIGHT, text("next"), () -> turn(1));
+            glyph(WIDTH - 36, menu.linksY - 2, 12, Glyph.CHEVRON_LEFT, text("previous"), () -> turn(-1));
+            glyph(WIDTH - 20, menu.linksY - 2, 12, Glyph.CHEVRON_RIGHT, text("next"), () -> turn(1));
         }
     }
 
@@ -171,10 +173,10 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
                 labelX - 15, y + CONTROLS_Y + 2, 12, 12, color);
         if (mode != PlateBlock.Mode.EXPORT) {
             for (int i = 0; i < 3; i++) {
-                canvas.text(text("upgrade." + i), x + PlateMenu.UPGRADE_X + i * PlateMenu.UPGRADE_STEP + 20, y + PlateMenu.UPGRADE_Y + 4, color);
+                canvas.text(text("upgrade." + i), x + PlateMenu.UPGRADE_X + i * PlateMenu.UPGRADE_STEP + 20, y + menu.upgradeY + 4, color);
             }
         }
-        canvas.text(text("links", shownLinks.size()), x + LEFT, y + LINKS_Y, color);
+        canvas.text(text("links", shownLinks.size()), x + LEFT, y + menu.linksY, color);
         for (int row = 0; row < ROWS; row++) {
             int index = page * ROWS + row;
             if (index >= shownLinks.size()) {
@@ -182,7 +184,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
             }
             PlateRef link = shownLinks.get(index);
             BlockPos other = link.pos();
-            int top = y + LINKS_Y + 11 + row * ROW;
+            int top = y + menu.linksY + 11 + row * ROW;
             canvas.fill(x + 7, top - 1, x + WIDTH - 7, top + 13, 0x18808080);
             Component line = text(plate.inRange(link) ? "link" : "link.out_of_range", other.getX(), other.getY(), other.getZ());
             canvas.text(line, x + LEFT + 2, top + 2, plate.inRange(link) ? color : 0xFFD05050);

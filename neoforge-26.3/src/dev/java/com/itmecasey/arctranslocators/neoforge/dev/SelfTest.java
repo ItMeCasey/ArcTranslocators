@@ -286,6 +286,19 @@ public final class SelfTest {
         check("linking makes From the Import", in.mode() == PlateBlock.Mode.IMPORT);
         check("linking makes the target the Export", out.mode() == PlateBlock.Mode.EXPORT);
         check("an Import keeps the upgrades it had while off", in.upgrades().getItem(0).getCount() == 2);
+        Container source = (Container) level.getBlockEntity(a);
+        Container sink = (Container) level.getBlockEntity(b);
+        source.setItem(0, new ItemStack(Items.COAL, 16));
+        in.toggleOn();
+        in.operate();
+        check("switched off moves nothing", count(sink, Items.COAL) == 0 && in.links().size() == 1);
+        in.toggleOn();
+        out.toggleOn();
+        in.operate();
+        check("a switched off Export receives nothing", count(sink, Items.COAL) == 0);
+        out.toggleOn();
+        in.operate();
+        check("switched back on moves again", count(sink, Items.COAL) > 0);
         in.unlink(out.ref());
         check("unlinking turns both off", in.mode() == PlateBlock.Mode.OFF && out.mode() == PlateBlock.Mode.OFF);
     }

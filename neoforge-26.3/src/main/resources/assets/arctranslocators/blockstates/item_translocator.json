@@ -3,7 +3,18 @@
     {
       "when": {
         "facing": "down",
-        "mode": "off"
+        "mode": "off",
+        "on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "mode": "off",
+        "on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator"
@@ -12,7 +23,19 @@
     {
       "when": {
         "facing": "up",
-        "mode": "off"
+        "mode": "off",
+        "on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "mode": "off",
+        "on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -22,7 +45,19 @@
     {
       "when": {
         "facing": "north",
-        "mode": "off"
+        "mode": "off",
+        "on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "mode": "off",
+        "on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -32,7 +67,19 @@
     {
       "when": {
         "facing": "south",
-        "mode": "off"
+        "mode": "off",
+        "on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "mode": "off",
+        "on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -42,7 +89,20 @@
     {
       "when": {
         "facing": "west",
-        "mode": "off"
+        "mode": "off",
+        "on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "mode": "off",
+        "on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -53,7 +113,20 @@
     {
       "when": {
         "facing": "east",
-        "mode": "off"
+        "mode": "off",
+        "on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "mode": "off",
+        "on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -64,7 +137,8 @@
     {
       "when": {
         "facing": "down",
-        "mode": "import"
+        "mode": "import",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator"
@@ -72,8 +146,19 @@
     },
     {
       "when": {
+        "facing": "down",
+        "mode": "import",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator"
+      }
+    },
+    {
+      "when": {
         "facing": "up",
-        "mode": "import"
+        "mode": "import",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -82,8 +167,20 @@
     },
     {
       "when": {
+        "facing": "up",
+        "mode": "import",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
         "facing": "north",
-        "mode": "import"
+        "mode": "import",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -92,8 +189,20 @@
     },
     {
       "when": {
+        "facing": "north",
+        "mode": "import",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
         "facing": "south",
-        "mode": "import"
+        "mode": "import",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -102,8 +211,20 @@
     },
     {
       "when": {
+        "facing": "south",
+        "mode": "import",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
         "facing": "west",
-        "mode": "import"
+        "mode": "import",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -113,11 +234,36 @@
     },
     {
       "when": {
+        "facing": "west",
+        "mode": "import",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
         "facing": "east",
-        "mode": "import"
+        "mode": "import",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "mode": "import",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
         "x": 90,
         "y": 270
       }
@@ -125,7 +271,8 @@
     {
       "when": {
         "facing": "down",
-        "mode": "export"
+        "mode": "export",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator"
@@ -133,8 +280,19 @@
     },
     {
       "when": {
+        "facing": "down",
+        "mode": "export",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator"
+      }
+    },
+    {
+      "when": {
         "facing": "up",
-        "mode": "export"
+        "mode": "export",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -143,8 +301,20 @@
     },
     {
       "when": {
+        "facing": "up",
+        "mode": "export",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
         "facing": "north",
-        "mode": "export"
+        "mode": "export",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -153,8 +323,20 @@
     },
     {
       "when": {
+        "facing": "north",
+        "mode": "export",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
         "facing": "south",
-        "mode": "export"
+        "mode": "export",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -163,8 +345,20 @@
     },
     {
       "when": {
+        "facing": "south",
+        "mode": "export",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
         "facing": "west",
-        "mode": "export"
+        "mode": "export",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -174,8 +368,21 @@
     },
     {
       "when": {
+        "facing": "west",
+        "mode": "export",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
         "facing": "east",
-        "mode": "export"
+        "mode": "export",
+        "on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -185,8 +392,21 @@
     },
     {
       "when": {
+        "facing": "east",
+        "mode": "export",
+        "on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "second": "item_import",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator"
@@ -195,7 +415,18 @@
     {
       "when": {
         "second": "item_import",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "item_import",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -205,7 +436,19 @@
     {
       "when": {
         "second": "item_import",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "item_import",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -215,7 +458,19 @@
     {
       "when": {
         "second": "item_import",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "item_import",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -225,7 +480,19 @@
     {
       "when": {
         "second": "item_import",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "item_import",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -236,7 +503,20 @@
     {
       "when": {
         "second": "item_import",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "item_import",
+        "second_facing": "east",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_import_translocator",
@@ -246,8 +526,21 @@
     },
     {
       "when": {
+        "second": "item_import",
+        "second_facing": "east",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "second": "item_export",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator"
@@ -256,7 +549,18 @@
     {
       "when": {
         "second": "item_export",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "item_export",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -266,7 +570,19 @@
     {
       "when": {
         "second": "item_export",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "item_export",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -276,7 +592,19 @@
     {
       "when": {
         "second": "item_export",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "item_export",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -286,7 +614,19 @@
     {
       "when": {
         "second": "item_export",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "item_export",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
@@ -297,10 +637,35 @@
     {
       "when": {
         "second": "item_export",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "item_export",
+        "second_facing": "east",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_export_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "second": "item_export",
+        "second_facing": "east",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
         "x": 90,
         "y": 270
       }
@@ -308,7 +673,8 @@
     {
       "when": {
         "second": "fluid_import",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_import_translocator"
@@ -317,7 +683,18 @@
     {
       "when": {
         "second": "fluid_import",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_import",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_import_translocator",
@@ -327,7 +704,19 @@
     {
       "when": {
         "second": "fluid_import",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_import",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_import_translocator",
@@ -337,7 +726,19 @@
     {
       "when": {
         "second": "fluid_import",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_import",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_import_translocator",
@@ -347,7 +748,19 @@
     {
       "when": {
         "second": "fluid_import",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_import",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_import_translocator",
@@ -358,7 +771,20 @@
     {
       "when": {
         "second": "fluid_import",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_import",
+        "second_facing": "east",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_import_translocator",
@@ -368,8 +794,21 @@
     },
     {
       "when": {
+        "second": "fluid_import",
+        "second_facing": "east",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "second": "fluid_export",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_export_translocator"
@@ -378,7 +817,18 @@
     {
       "when": {
         "second": "fluid_export",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_export",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_export_translocator",
@@ -388,7 +838,19 @@
     {
       "when": {
         "second": "fluid_export",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_export",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_export_translocator",
@@ -398,7 +860,19 @@
     {
       "when": {
         "second": "fluid_export",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_export",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_export_translocator",
@@ -408,7 +882,19 @@
     {
       "when": {
         "second": "fluid_export",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_export",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_export_translocator",
@@ -419,7 +905,20 @@
     {
       "when": {
         "second": "fluid_export",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_export",
+        "second_facing": "east",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_export_translocator",
@@ -429,8 +928,21 @@
     },
     {
       "when": {
+        "second": "fluid_export",
+        "second_facing": "east",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "second": "power_import",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_import_translocator"
@@ -439,7 +951,18 @@
     {
       "when": {
         "second": "power_import",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "power_import",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_import_translocator",
@@ -449,7 +972,19 @@
     {
       "when": {
         "second": "power_import",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "power_import",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_import_translocator",
@@ -459,7 +994,19 @@
     {
       "when": {
         "second": "power_import",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "power_import",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_import_translocator",
@@ -469,7 +1016,19 @@
     {
       "when": {
         "second": "power_import",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "power_import",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_import_translocator",
@@ -480,7 +1039,20 @@
     {
       "when": {
         "second": "power_import",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "power_import",
+        "second_facing": "east",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_import_translocator",
@@ -490,8 +1062,21 @@
     },
     {
       "when": {
+        "second": "power_import",
+        "second_facing": "east",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "second": "power_export",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_export_translocator"
@@ -500,7 +1085,18 @@
     {
       "when": {
         "second": "power_export",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "power_export",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_export_translocator",
@@ -510,7 +1106,19 @@
     {
       "when": {
         "second": "power_export",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "power_export",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_export_translocator",
@@ -520,7 +1128,19 @@
     {
       "when": {
         "second": "power_export",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "power_export",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_export_translocator",
@@ -530,7 +1150,19 @@
     {
       "when": {
         "second": "power_export",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "power_export",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_export_translocator",
@@ -541,7 +1173,20 @@
     {
       "when": {
         "second": "power_export",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "power_export",
+        "second_facing": "east",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_export_translocator",
@@ -551,8 +1196,21 @@
     },
     {
       "when": {
+        "second": "power_export",
+        "second_facing": "east",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "second": "item_off",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator"
@@ -561,7 +1219,18 @@
     {
       "when": {
         "second": "item_off",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "item_off",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -571,7 +1240,19 @@
     {
       "when": {
         "second": "item_off",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "item_off",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -581,7 +1262,19 @@
     {
       "when": {
         "second": "item_off",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "item_off",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -591,7 +1284,19 @@
     {
       "when": {
         "second": "item_off",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "item_off",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -602,7 +1307,32 @@
     {
       "when": {
         "second": "item_off",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "item_off",
+        "second_facing": "east",
+        "second_on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/item_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "second": "item_off",
+        "second_facing": "east",
+        "second_on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/item_off_translocator",
@@ -613,7 +1343,8 @@
     {
       "when": {
         "second": "fluid_off",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_off_translocator"
@@ -622,7 +1353,18 @@
     {
       "when": {
         "second": "fluid_off",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_off",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_off_translocator",
@@ -632,7 +1374,19 @@
     {
       "when": {
         "second": "fluid_off",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_off",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_off_translocator",
@@ -642,7 +1396,19 @@
     {
       "when": {
         "second": "fluid_off",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_off",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_off_translocator",
@@ -652,7 +1418,19 @@
     {
       "when": {
         "second": "fluid_off",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_off",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_off_translocator",
@@ -663,7 +1441,32 @@
     {
       "when": {
         "second": "fluid_off",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_off",
+        "second_facing": "east",
+        "second_on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/fluid_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "second": "fluid_off",
+        "second_facing": "east",
+        "second_on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/fluid_off_translocator",
@@ -674,7 +1477,8 @@
     {
       "when": {
         "second": "power_off",
-        "second_facing": "down"
+        "second_facing": "down",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_off_translocator"
@@ -683,7 +1487,18 @@
     {
       "when": {
         "second": "power_off",
-        "second_facing": "up"
+        "second_facing": "down",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator"
+      }
+    },
+    {
+      "when": {
+        "second": "power_off",
+        "second_facing": "up",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_off_translocator",
@@ -693,7 +1508,19 @@
     {
       "when": {
         "second": "power_off",
-        "second_facing": "north"
+        "second_facing": "up",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "second": "power_off",
+        "second_facing": "north",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_off_translocator",
@@ -703,7 +1530,19 @@
     {
       "when": {
         "second": "power_off",
-        "second_facing": "south"
+        "second_facing": "north",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "second": "power_off",
+        "second_facing": "south",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_off_translocator",
@@ -713,7 +1552,19 @@
     {
       "when": {
         "second": "power_off",
-        "second_facing": "west"
+        "second_facing": "south",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "second": "power_off",
+        "second_facing": "west",
+        "second_on": "true"
       },
       "apply": {
         "model": "arctranslocators:block/power_off_translocator",
@@ -724,7 +1575,32 @@
     {
       "when": {
         "second": "power_off",
-        "second_facing": "east"
+        "second_facing": "west",
+        "second_on": "false"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "second": "power_off",
+        "second_facing": "east",
+        "second_on": "true"
+      },
+      "apply": {
+        "model": "arctranslocators:block/power_off_translocator",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "second": "power_off",
+        "second_facing": "east",
+        "second_on": "false"
       },
       "apply": {
         "model": "arctranslocators:block/power_off_translocator",
