@@ -67,3 +67,10 @@ Casey's concept and orthographic sheets: dark obsidian and purple item plates, c
 - [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
 - [ ] SMWTI or Jade, or "adds no blocks or entities"
 - [ ] ModJS global, then the KubeJS bridge and datapack JSON
+
+## Changes after the first playtest (Casey, 2026-12-16)
+- One translocator per type. Off (unlit) until linked; linking makes From the Import and the target the Export. No Import/Export button.
+- Two translocators can share one block space (the one-block gap).
+- Plate covers three quarters of the face. Settings open on any right click and have a manual on/off switch.
+- Settings GUI sizes to its contents and uses Barely Core glyphs.
+- Fluid beams drip but leave no rings on the ground.
