@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT / "neoforge-26.3" / "src" / "main" / "resources"
+RES = ROOT / "version-26.3" / "src" / "main" / "resources"
 ASSETS = RES / "assets" / "arctranslocators"
 DATA = RES / "data" / "arctranslocators"
 ID = "arctranslocators"

@@ -1,4 +1,4 @@
-"""Runs the dev screenshot tour on a real client, hidden and muted, and leaves the frames in neoforge-26.3/run/screenshots.
+"""Runs the dev screenshot tour on a real client, hidden and muted, and leaves the frames in <module>/run/screenshots (ARCTRANSLOCATORS_MODULE picks the module).
 
 The client runs through the studio's isolated launcher (its own hidden Windows desktop) and quits by itself when the tour ends.
 """
@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FOLDER = ROOT / "neoforge-26.3"
+FOLDER = ROOT / os.environ.get("ARCTRANSLOCATORS_MODULE", "neoforge-26.3")
 TOOLS = Path.home() / ".claude" / "tools"
 ISOLATED = str(TOOLS / "launch-isolated.ps1")
 DESKTOP = "ArcTranslocatorsTest"

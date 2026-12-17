@@ -17,7 +17,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 sourceSets {
     main {
         java.srcDir '../common/src/main/java'
+        java.srcDir '../version-26.3/src/main/java'
         resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-26.3/src/main/resources'
         // The headless self test only exists with -PdevTools; release jars never contain it.
         if (project.hasProperty('devTools')) {
             java.srcDir 'src/dev/java'

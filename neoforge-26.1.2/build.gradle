@@ -1,0 +1,119 @@
+// Every plugin and library version here is exact. No ranges, no snapshots; a new plugin version is mirrored to our Maven first.
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-neoforge-mc${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+    main {
+        java.srcDir '../common/src/main/java'
+        java.srcDir '../version-26.1.2/src/main/java'
+        resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-26.1.2/src/main/resources'
+        // The headless self test only exists with -PdevTools; release jars never contain it.
+        if (project.hasProperty('devTools')) {
+            java.srcDir 'src/dev/java'
+        }
+    }
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+}
+
+neoForge {
+    version = neo_version
+    runs {
+        configureEach {
+            gameDirectory = layout.projectDirectory.dir('run')
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+repositories {
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'curse.maven'; includeGroup 'me.shedaniel.cloth' }
+        }
+    }
+}
+
+dependencies {
+    implementation "com.itmecasey:barelycore:${minecraft_version}-neoforge-${barelycore_version}"
+    implementation "com.itmecasey:arceffects:${minecraft_version}-neoforge-${arceffects_version}"
+    // recipe viewers: compiled against, never required. In a dev run: -PdevMods=jei (or rei), or -PbeiJar=<path>
+    compileOnly 'curse.maven:jei-238222:9751901'
+    compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    compileOnly 'curse.maven:architectury-api-419699:9111315'
+    // in-world info: compiled against, loaded by SMWTI or Jade when installed
+    compileOnly 'com.itmecasey:smwti-api:26.1.2-neoforge-2026.11.7'
+    compileOnly 'curse.maven:jade-324717:9156414'
+    def devMods = (project.findProperty('devMods') ?: '').toString().split(',')
+    if (devMods.contains('jade')) runtimeOnly 'curse.maven:jade-324717:9156414'
+    if (project.hasProperty('smwtiJar')) runtimeOnly files(project.property('smwtiJar'))
+    if (project.hasProperty('modjsJar')) runtimeOnly files(project.property('modjsJar'))
+    if (devMods.contains('jei')) runtimeOnly 'curse.maven:jei-238222:9751901'
+    if (devMods.contains('rei')) {
+        runtimeOnly 'curse.maven:roughly-enough-items-310111:9090699'
+        runtimeOnly 'curse.maven:architectury-api-419699:9111315'
+        runtimeOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+        runtimeOnly 'me.shedaniel.cloth:cloth-config-neoforge:26.3.159'
+    }
+    if (project.hasProperty('beiJar')) runtimeOnly files(project.property('beiJar'))
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version_range: minecraft_version_range, neo_version_range: neo_version_range,
+        loader_version_range: loader_version_range, barelycore_version: barelycore_version, arceffects_version: arceffects_version,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata

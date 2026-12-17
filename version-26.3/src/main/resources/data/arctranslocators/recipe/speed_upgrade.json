@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    "RCR",
+    " R "
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "minecraft:clock"
+  },
+  "result": {
+    "id": "arctranslocators:speed_upgrade"
+  }
+}

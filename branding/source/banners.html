@@ -146,7 +146,7 @@ function pixelText(str, s, colors = BEVEL) {
 
 
 // ---------- helpers ----------
-const TEX = "../../neoforge-26.3/src/main/resources/assets/arctranslocators/textures/item/";
+const TEX = "../../version-26.3/src/main/resources/assets/arctranslocators/textures/item/";
 function half(c) { c.style.width = c.width / 2 + "px"; c.style.height = c.height / 2 + "px"; return c; }
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -169,7 +169,7 @@ function card(img, title, line, width) {
 function arrow() { return el("div", {style: "font-size:44px;color:#2ec4d6;align-self:center"}, "\u25B6"); }
 const small = "font-size:11px;padding:3px 9px";
 
-function shot(name, px) { return el("img", {src: "../../neoforge-26.3/src/main/resources/assets/arctranslocators/textures/gui/guide/" + name + ".png",
+function shot(name, px) { return el("img", {src: "../../version-26.3/src/main/resources/assets/arctranslocators/textures/gui/guide/" + name + ".png",
   style: `width:${px}px;height:${px}px;border:2px solid #3a3360`}); }
 const ASSETS = {
   banner: [800, 150, (r) => {

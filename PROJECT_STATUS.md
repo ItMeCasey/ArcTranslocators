@@ -27,3 +27,9 @@ Spend: none
 - [x] Recipe viewer and in-world info integrations: BEI, JEI, REI, SMWTI, Jade (w:3)
 - [x] ModJS global and KubeJS bridge (no KubeJS build for 26.3 yet) (w:3)
 - [ ] First beta on CurseForge (w:1)
+
+## Ports
+- [x] Port: NeoForge 26.4, 26.2, 26.1.2 (self test and in-game tour) (w:3)
+- [ ] Port: NeoForge 1.21.1 (w:3)
+- [ ] Port: Forge builds (w:4)
+- [ ] Port: Fabric builds (w:4)

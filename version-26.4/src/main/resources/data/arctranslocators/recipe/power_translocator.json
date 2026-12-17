@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GBG",
+    "CRC"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "B": "minecraft:redstone_block",
+    "C": "minecraft:copper_ingot",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "arctranslocators:power_translocator"
+  }
+}
