@@ -1,0 +1,9 @@
+name: Feature request
+description: Suggest something for Arc Translocators
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: {label: What would you like?}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Why?}
