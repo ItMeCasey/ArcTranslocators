@@ -72,12 +72,18 @@ public class LinkerItem extends Item {
             say(player, "wrong_type");
             return;
         }
-        if (source.isImport() == plate.isImport()) {
-            say(player, plate.isImport() ? "both_import" : "both_export");
+        // From becomes the Import, unless one end already has a direction
+        boolean reversed = source.mode() == PlateBlock.Mode.EXPORT || plate.mode() == PlateBlock.Mode.IMPORT;
+        Plate in = reversed ? plate : source;
+        Plate out = reversed ? source : plate;
+        if (in.mode() == PlateBlock.Mode.EXPORT) {
+            say(player, "both_export");
             return;
         }
-        Plate in = source.isImport() ? source : plate;
-        Plate out = source.isImport() ? plate : source;
+        if (out.mode() == PlateBlock.Mode.IMPORT) {
+            say(player, "both_import");
+            return;
+        }
         switch (in.link(out)) {
             case LINKED -> say(player, in.inRange(out.ref()) ? "linked" : "linked_out_of_range");
             case EXISTS -> say(player, "already_linked");

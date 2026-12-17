@@ -38,7 +38,7 @@ public final class ModContent {
     static {
         for (String name : Names.PLATES) {
             Kind kind = name.startsWith("item") ? Kind.ITEM : name.startsWith("fluid") ? Kind.FLUID : Kind.POWER;
-            PlateBlock block = new PlateBlock(kind, name.contains("import"), BlockBehaviour.Properties.of()
+            PlateBlock block = new PlateBlock(kind, BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, id(name)))
                     .strength(1.5F).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.POPPED));
             BLOCKS.put(name, block);

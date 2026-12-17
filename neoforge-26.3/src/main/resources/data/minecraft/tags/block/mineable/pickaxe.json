@@ -1,10 +1,7 @@
 {
   "values": [
-    "arctranslocators:item_import_translocator",
-    "arctranslocators:item_export_translocator",
-    "arctranslocators:fluid_import_translocator",
-    "arctranslocators:fluid_export_translocator",
-    "arctranslocators:power_import_translocator",
-    "arctranslocators:power_export_translocator"
+    "arctranslocators:item_translocator",
+    "arctranslocators:fluid_translocator",
+    "arctranslocators:power_translocator"
   ]
 }

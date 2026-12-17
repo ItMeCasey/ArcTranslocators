@@ -2,7 +2,13 @@ package com.itmecasey.arctranslocators.plate;
 
 import com.itmecasey.arctranslocators.Kind;
 import com.itmecasey.arctranslocators.ModContent;
-import com.itmecasey.arctranslocators.Names;
+import com.itmecasey.arctranslocators.item.LinkerItem;
+import com.itmecasey.arctranslocators.item.PlateItem;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
@@ -41,21 +47,31 @@ public class PlateBlock extends Block implements EntityBlock {
     /** The second plate sharing the block space, if any, and the side its host is on. */
     public static final EnumProperty<Second> SECOND = EnumProperty.create("second", Second.class);
     public static final EnumProperty<Direction> SECOND_FACING = EnumProperty.create("second_facing", Direction.class);
+    /** What the plate on the FACING side is doing. The second plate's mode is part of {@link Second}. */
+    public static final EnumProperty<Mode> MODE = EnumProperty.create("mode", Mode.class);
     private static final Map<Direction, VoxelShape> SHAPES = shapes();
 
     private final Kind kind;
-    private final boolean importing;
 
-    public PlateBlock(Kind kind, boolean importing, Properties properties) {
+    public PlateBlock(Kind kind, Properties properties) {
         super(properties);
         this.kind = kind;
-        this.importing = importing;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(SECOND, Second.NONE)
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(MODE, Mode.OFF).setValue(SECOND, Second.NONE)
                 .setValue(SECOND_FACING, Direction.DOWN));
     }
 
+    /** Off until it is linked; linking makes one end an Import and the other an Export. */
+    public enum Mode implements StringRepresentable {
+        OFF, IMPORT, EXPORT;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     public enum Second implements StringRepresentable {
-        NONE, ITEM_IMPORT, ITEM_EXPORT, FLUID_IMPORT, FLUID_EXPORT, POWER_IMPORT, POWER_EXPORT;
+        NONE, ITEM_OFF, ITEM_IMPORT, ITEM_EXPORT, FLUID_OFF, FLUID_IMPORT, FLUID_EXPORT, POWER_OFF, POWER_IMPORT, POWER_EXPORT;
 
         @Override
         public String getSerializedName() {
@@ -63,11 +79,15 @@ public class PlateBlock extends Block implements EntityBlock {
         }
 
         public String item() {
-            return Names.PLATES.get(ordinal() - 1);
+            return name().toLowerCase(Locale.ROOT).split("_")[0] + "_translocator";
         }
 
-        public static Second of(String item) {
-            return values()[Names.PLATES.indexOf(item) + 1];
+        public Mode mode() {
+            return Mode.valueOf(name().split("_")[1]);
+        }
+
+        public static Second of(Kind kind, Mode mode) {
+            return valueOf(kind.name() + "_" + mode.name());
         }
     }
 
@@ -82,11 +102,7 @@ public class PlateBlock extends Block implements EntityBlock {
 
     /** The registry name of the plate on that side. */
     public static String item(BlockState state, Direction face) {
-        if (face == state.getValue(FACING)) {
-            PlateBlock block = (PlateBlock) state.getBlock();
-            return block.kind.id + (block.importing ? "_import" : "_export") + "_translocator";
-        }
-        return state.getValue(SECOND).item();
+        return face == state.getValue(FACING) ? ((PlateBlock) state.getBlock()).kind.id + "_translocator" : state.getValue(SECOND).item();
     }
 
     public static Kind kind(BlockState state, Direction face) {
@@ -94,8 +110,13 @@ public class PlateBlock extends Block implements EntityBlock {
         return name.startsWith("item") ? Kind.ITEM : name.startsWith("fluid") ? Kind.FLUID : Kind.POWER;
     }
 
-    public static boolean isImport(BlockState state, Direction face) {
-        return item(state, face).contains("import");
+    public static Mode mode(BlockState state, Direction face) {
+        return face == state.getValue(FACING) ? state.getValue(MODE) : state.getValue(SECOND).mode();
+    }
+
+    /** The same block space with the plate on that side in another mode. */
+    public static BlockState withMode(BlockState state, Direction face, Mode mode) {
+        return face == state.getValue(FACING) ? state.setValue(MODE, mode) : state.setValue(SECOND, Second.of(kind(state, face), mode));
     }
 
     /** Which of the plates in this space a click at that point was meant for. */
@@ -115,18 +136,18 @@ public class PlateBlock extends Block implements EntityBlock {
 
     private static Map<Direction, VoxelShape> shapes() {
         Map<Direction, VoxelShape> out = new EnumMap<>(Direction.class);
-        out.put(Direction.DOWN, box(0, 0, 0, 16, 3, 16));
-        out.put(Direction.UP, box(0, 13, 0, 16, 16, 16));
-        out.put(Direction.NORTH, box(0, 0, 0, 16, 16, 3));
-        out.put(Direction.SOUTH, box(0, 0, 13, 16, 16, 16));
-        out.put(Direction.WEST, box(0, 0, 0, 3, 16, 16));
-        out.put(Direction.EAST, box(13, 0, 0, 16, 16, 16));
+        out.put(Direction.DOWN, box(2, 0, 2, 14, 3, 14));
+        out.put(Direction.UP, box(2, 13, 2, 14, 16, 14));
+        out.put(Direction.NORTH, box(2, 2, 0, 14, 14, 3));
+        out.put(Direction.SOUTH, box(2, 2, 13, 14, 14, 16));
+        out.put(Direction.WEST, box(0, 2, 2, 3, 14, 14));
+        out.put(Direction.EAST, box(13, 2, 2, 16, 14, 14));
         return out;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, SECOND, SECOND_FACING);
+        builder.add(FACING, MODE, SECOND, SECOND_FACING);
     }
 
     @Override
@@ -193,9 +214,10 @@ public class PlateBlock extends Block implements EntityBlock {
         // taken out of the old block entity first, so changing the block does not drop or unlink the plate that stays
         entity.forget(kept);
         entity.forget(gone);
-        level.setBlock(pos, keptBlock.defaultBlockState().setValue(FACING, kept), 3);
+        level.setBlock(pos, keptBlock.defaultBlockState().setValue(FACING, kept).setValue(MODE, mode(level.getBlockState(pos), kept)), 3);
         if (level.getBlockEntity(pos) instanceof PlateBlockEntity now) {
             now.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+            now.plate(kept).refreshMode();
             now.sync();
         }
         popResource(level, pos, new ItemStack(ModContent.items().get(goneItem)));
@@ -208,6 +230,24 @@ public class PlateBlock extends Block implements EntityBlock {
         if (state.getValue(SECOND) != Second.NONE && !(level.getBlockState(pos).getBlock() instanceof PlateBlock)) {
             popResource(level, pos, new ItemStack(ModContent.items().get(state.getValue(SECOND).item())));
         }
+    }
+
+    /** Any right click opens the settings, except with the Linker or another translocator, which have their own use. */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof LinkerItem || stack.getItem() instanceof PlateItem) {
+            return InteractionResult.PASS;
+        }
+        return useWithoutItem(state, level, pos, player, hit);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof PlateBlockEntity entity) {
+            entity.plate(clicked(state, pos, hit.getLocation())).open(server);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

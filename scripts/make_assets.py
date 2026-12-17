@@ -135,8 +135,13 @@ def mirrored(quarter):
 
 
 def plate(back, rows, legend):
-    base = [box([0, 0, 0], [16, 1, 16], back)]
-    return base + from_map(rows, legend)
+    elements = [box([0, 0, 0], [16, 1, 16], back)] + from_map(rows, legend)
+    # three quarters of the face, centered: the block behind stays visible around it
+    for e in elements:
+        for corner in ("from", "to"):
+            x, y, z = e[corner]
+            e[corner] = [2 + x * 0.75, y, 2 + z * 0.75]
+    return elements
 
 
 OBS = {"o": ("obsidian_hi", 2.6), "d": ("obsidian_deep", 1.6), "f": ("obsidian", 2.2), "p": ("violet", 2.0), "P": ("violet_hi", 2.4),
@@ -159,6 +164,16 @@ PLATES = {
     "fluid_import_translocator": ("copper_dark", FLUID_IMPORT, CU), "fluid_export_translocator": ("copper_dark", FLUID_EXPORT, CU),
     "power_import_translocator": ("rust_dark", POWER_IMPORT, PW), "power_export_translocator": ("rust_dark", POWER_EXPORT, PW),
 }
+
+def unlit(rows, legend, swaps):
+    return rows, {key: (swaps.get(material, material), height) for key, (material, height) in legend.items()}
+
+
+PLATES.update({
+    "item_off_translocator": ("obsidian", *unlit(ITEM_IMPORT, OBS, {"violet": "obsidian_hi", "violet_hi": "steel", "violet_dark": "obsidian_hi"})),
+    "fluid_off_translocator": ("copper_dark", *unlit(FLUID_IMPORT, CU, {"teal": "char", "teal_hi": "steel", "teal_dark": "ink"})),
+    "power_off_translocator": ("rust_dark", *unlit(POWER_IMPORT, PW, {"spark": "slate", "amber": "rust", "gold": "rust"})),
+})
 
 # FACING is the side the host block is on; the model is drawn lying on the floor (host below).
 TURNS = {"down": {}, "up": {"x": 180}, "north": {"x": 270}, "south": {"x": 90}, "west": {"x": 90, "y": 90}, "east": {"x": 90, "y": 270}}
@@ -267,12 +282,9 @@ def shaped(result, pattern, key, category="misc"):
 
 
 def recipes():
-    shaped("item_import_translocator", ["IRI", "CEC"], {"I": "iron_ingot", "R": "redstone", "C": "copper_ingot", "E": "ender_pearl"}, "redstone")
-    shaped("item_export_translocator", ["CEC", "IRI"], {"I": "iron_ingot", "R": "redstone", "C": "copper_ingot", "E": "ender_pearl"}, "redstone")
-    shaped("fluid_import_translocator", ["CBC", "CRC"], {"C": "copper_ingot", "B": "bucket", "R": "redstone"}, "redstone")
-    shaped("fluid_export_translocator", ["CRC", "CBC"], {"C": "copper_ingot", "B": "bucket", "R": "redstone"}, "redstone")
-    shaped("power_import_translocator", ["GBG", "CRC"], {"G": "gold_ingot", "B": "redstone_block", "C": "copper_ingot", "R": "redstone"}, "redstone")
-    shaped("power_export_translocator", ["CRC", "GBG"], {"G": "gold_ingot", "B": "redstone_block", "C": "copper_ingot", "R": "redstone"}, "redstone")
+    shaped("item_translocator", ["IRI", "CEC"], {"I": "iron_ingot", "R": "redstone", "C": "copper_ingot", "E": "ender_pearl"}, "redstone")
+    shaped("fluid_translocator", ["CBC", "CRC"], {"C": "copper_ingot", "B": "bucket", "R": "redstone"}, "redstone")
+    shaped("power_translocator", ["GBG", "CRC"], {"G": "gold_ingot", "B": "redstone_block", "C": "copper_ingot", "R": "redstone"}, "redstone")
     shaped("translocator_linker", [" A ", "GAG", " S "], {"A": "amethyst_shard", "G": "gold_ingot", "S": "stick"}, "equipment")
     shaped("speed_upgrade", [" R ", "RCR", " R "], {"R": "redstone", "C": "clock"}, "redstone")
     shaped("capacity_upgrade", [" I ", "ICI", " I "], {"I": "iron_ingot", "C": "chest"}, "redstone")
@@ -283,12 +295,9 @@ def recipes():
 
 LANG = {
     "itemGroup.arctranslocators": "Arc Translocators",
-    "block.arctranslocators.item_import_translocator": "Item Import Translocator",
-    "block.arctranslocators.item_export_translocator": "Item Export Translocator",
-    "block.arctranslocators.fluid_import_translocator": "Fluid Import Translocator",
-    "block.arctranslocators.fluid_export_translocator": "Fluid Export Translocator",
-    "block.arctranslocators.power_import_translocator": "Power Import Translocator",
-    "block.arctranslocators.power_export_translocator": "Power Export Translocator",
+    "block.arctranslocators.item_translocator": "Item Translocator",
+    "block.arctranslocators.fluid_translocator": "Fluid Translocator",
+    "block.arctranslocators.power_translocator": "Power Translocator",
     "item.arctranslocators.translocator_linker": "Translocator Linker",
     "item.arctranslocators.speed_upgrade": "Speed Upgrade",
     "item.arctranslocators.capacity_upgrade": "Capacity Upgrade",
@@ -301,8 +310,8 @@ LANG = {
     "message.arctranslocators.already_linked": "Already linked",
     "message.arctranslocators.links_full": "No more links fit on this plate",
     "message.arctranslocators.wrong_type": "Different types",
-    "message.arctranslocators.both_import": "Both are Import plates",
-    "message.arctranslocators.both_export": "Both are Export plates",
+    "message.arctranslocators.both_import": "Both are Imports",
+    "message.arctranslocators.both_export": "Both are Exports",
     "message.arctranslocators.other_dimension": "Different dimensions",
     "message.arctranslocators.from_missing": "The From plate is gone",
     "gui.arctranslocators.upgrade.0": "Speed",
@@ -313,13 +322,18 @@ LANG = {
     "gui.arctranslocators.arbitration.2": "First available",
     "gui.arctranslocators.guide": "Guide",
     "gui.arctranslocators.filter": "Filter",
+    "gui.arctranslocators.import": "Import",
+    "gui.arctranslocators.export": "Export",
+    "gui.arctranslocators.off": "Off",
+    "gui.arctranslocators.previous": "Previous",
+    "gui.arctranslocators.next": "Next",
     "gui.arctranslocators.whitelist": "Whitelist",
     "gui.arctranslocators.blacklist": "Blacklist",
     "gui.arctranslocators.links": "Links: %s",
     "gui.arctranslocators.link": "%s, %s, %s",
     "gui.arctranslocators.link.out_of_range": "%s, %s, %s  Out of Range",
     "gui.arctranslocators.link.up": "Up",
-    "gui.arctranslocators.link.remove": "X",
+    "gui.arctranslocators.link.remove": "Remove",
     "book.arctranslocators.chapter.start": "Start",
     "book.arctranslocators.chapter.plates": "Plates",
     "book.arctranslocators.chapter.linking": "Linking",
@@ -329,7 +343,7 @@ LANG = {
     "book.arctranslocators.start.1.title": "Arc Translocators",
     "book.arctranslocators.start.1": "Faceplates that move items, fluids and power between blocks a few steps apart.",
     "book.arctranslocators.start.2.title": "Import and Export",
-    "book.arctranslocators.start.2": "Import plates take things out of the block they are on. Export plates put things into theirs.",
+    "book.arctranslocators.start.2": "A translocator is off until you link it. The first one becomes the Import and takes things out of its block. The second becomes the Export and puts things into its block.",
     "book.arctranslocators.plates.items.title": "Items",
     "book.arctranslocators.plates.items": "Moves items between chests, barrels, furnaces and any other inventory.",
     "book.arctranslocators.plates.fluids.title": "Fluids",
@@ -339,7 +353,7 @@ LANG = {
     "book.arctranslocators.linking.1.title": "Making a link",
     "book.arctranslocators.linking.1": "Sneak + use a plate with the Linker to set it as From. Then use a plate of the same type and the other direction.",
     "book.arctranslocators.linking.2.title": "The Linker",
-    "book.arctranslocators.linking.2": "Sneak + use a plate: set From.\n\nUse another plate: link.\n\nSneak + use the air: clear From.\n\nUse a plate with no From set: open its settings.\n\nHolding the Linker shows the links around you.",
+    "book.arctranslocators.linking.2": "Sneak + use a plate: set From.\n\nUse another plate: link.\n\nSneak + use the air: clear From.\n\nRight click a translocator any time for its settings.\n\nHolding the Linker shows the links around you.",
     "book.arctranslocators.sharing.1.title": "Sharing",
     "book.arctranslocators.sharing.1": "Many Imports can feed one Export, and one Import can feed many Exports.\n\nRound robin takes turns.\n\nPriority follows the list of links, top first.\n\nFirst available takes whoever is ready.",
     "book.arctranslocators.sharing.2.title": "Filters",
@@ -381,11 +395,15 @@ def main():
         write(ASSETS / "models" / "block" / f"{name}.json", {"parent": "minecraft:block/block", "ambientocclusion": False,
               "textures": {"atlas": f"{ID}:block/{name}", "particle": f"{ID}:block/{name}"}, "elements": elements,
               "display": {"gui": {"rotation": [60, 45, 0], "translation": [0, 2.5, 0], "scale": [0.68, 0.68, 0.68]}}})
-        parts = [{"when": {"facing": side}, "apply": {"model": f"{ID}:block/{name}", **turn}} for side, turn in TURNS.items()]
+    for kind in ("item", "fluid", "power"):
+        name = f"{kind}_translocator"
+        parts = [{"when": {"facing": side, "mode": mode},
+                  "apply": {"model": f"{ID}:block/{kind}_{mode}_translocator", **turn}}
+                 for mode in ("off", "import", "export") for side, turn in TURNS.items()]
         parts += [{"when": {"second": other.replace("_translocator", ""), "second_facing": side},
                    "apply": {"model": f"{ID}:block/{other}", **turn}} for other in PLATES for side, turn in TURNS.items()]
         write(ASSETS / "blockstates" / f"{name}.json", {"multipart": parts})
-        write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:block/{name}"}})
+        write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:block/{kind}_import_translocator"}})
         write(DATA / "loot_table" / "blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1,
               "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": f"{ID}:{name}"}]}],
               "random_sequence": f"{ID}:blocks/{name}"})
@@ -404,7 +422,7 @@ def main():
         write(ASSETS / "items" / f"{name}.json", {"model": {"type": "minecraft:model", "model": f"{ID}:item/{name}"}})
     write(ASSETS / "lang" / "en_us.json", LANG)
     recipes()
-    write(RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json", {"values": [f"{ID}:{n}" for n in PLATES]})
+    write(RES / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json", {"values": [f"{ID}:{k}_translocator" for k in ("item", "fluid", "power")]})
     print("assets written")
 
 

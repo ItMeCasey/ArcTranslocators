@@ -100,6 +100,7 @@ public final class SelfTest {
             items(level);
             fluids(level);
             sharedSpace(level);
+            modes(level);
             power(level);
             for (String name : Names.ITEMS) {
                 if (!name.equals("test")) {
@@ -117,7 +118,8 @@ public final class SelfTest {
 
     private static Plate plate(ServerLevel level, BlockPos host, String name) {
         BlockPos pos = host.above();
-        level.setBlock(pos, ModContent.blocks().get(name).defaultBlockState().setValue(PlateBlock.FACING, Direction.DOWN), 3);
+        level.setBlock(pos, ModContent.blocks().get(name.replace("_import", "").replace("_export", "")).defaultBlockState()
+                .setValue(PlateBlock.FACING, Direction.DOWN), 3);
         return ((PlateBlockEntity) level.getBlockEntity(pos)).plate(Direction.DOWN);
     }
 
@@ -246,17 +248,17 @@ public final class SelfTest {
         Container from = chest(level, a);
         Container to = chest(level, b);
         from.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
-        BlockState one = ModContent.blocks().get("item_import_translocator").defaultBlockState().setValue(PlateBlock.FACING, Direction.WEST);
+        BlockState one = ModContent.blocks().get("item_translocator").defaultBlockState().setValue(PlateBlock.FACING, Direction.WEST);
         level.setBlock(gap, one, 3);
         PlateBlockEntity space = (PlateBlockEntity) level.getBlockEntity(gap);
         space.plate(Direction.WEST).setFilter(8, "minecraft:cobblestone");
-        level.setBlock(gap, one.setValue(PlateBlock.SECOND, PlateBlock.Second.ITEM_EXPORT).setValue(PlateBlock.SECOND_FACING, Direction.EAST), 3);
+        level.setBlock(gap, one.setValue(PlateBlock.SECOND, PlateBlock.Second.ITEM_OFF).setValue(PlateBlock.SECOND_FACING, Direction.EAST), 3);
         check("a second plate joins the space", level.getBlockEntity(gap) == space && space.plates().size() == 2);
         Plate in = space.plate(Direction.WEST);
         check("the first plate keeps its settings", in.filter().get(8).equals("minecraft:cobblestone"));
         Plate out = space.plate(Direction.EAST);
-        check("the two plates differ", in.isImport() && !out.isImport());
         check("plates in one space link", in.link(out) == Plate.LinkResult.LINKED);
+        check("the two plates differ", in.isImport() && out.mode() == PlateBlock.Mode.EXPORT);
         in.operate();
         check("items cross a one-block gap", count(to, Items.COBBLESTONE) == 1);
         var saved = space.saveWithoutMetadata(level.registryAccess()).toString();
@@ -264,10 +266,28 @@ public final class SelfTest {
         level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
         PlateBlock.dropUnsupported(level.getBlockState(gap), level, gap);
         BlockState left = level.getBlockState(gap);
-        check("losing one host leaves the other plate", left.is(ModContent.blocks().get("item_import_translocator"))
+        check("losing one host leaves the other plate", left.is(ModContent.blocks().get("item_translocator"))
                 && PlateBlock.faces(left).equals(List.of(Direction.WEST)));
         check("the plate that stays keeps its settings", ((PlateBlockEntity) level.getBlockEntity(gap)).plate(Direction.WEST)
                 .filter().get(8).equals("minecraft:cobblestone"));
+    }
+
+    /** Off until linked, Import and Export while linked, off again after. */
+    private static void modes(ServerLevel level) {
+        BlockPos a = new BlockPos(2, 160, 2);
+        BlockPos b = a.east(2);
+        chest(level, a);
+        chest(level, b);
+        Plate in = plate(level, a, "item_translocator");
+        Plate out = plate(level, b, "item_translocator");
+        check("a placed translocator is off", in.mode() == PlateBlock.Mode.OFF && out.mode() == PlateBlock.Mode.OFF);
+        upgrade(in, 0, 2);
+        in.link(out);
+        check("linking makes From the Import", in.mode() == PlateBlock.Mode.IMPORT);
+        check("linking makes the target the Export", out.mode() == PlateBlock.Mode.EXPORT);
+        check("an Import keeps the upgrades it had while off", in.upgrades().getItem(0).getCount() == 2);
+        in.unlink(out.ref());
+        check("unlinking turns both off", in.mode() == PlateBlock.Mode.OFF && out.mode() == PlateBlock.Mode.OFF);
     }
 
     private static void fluids(ServerLevel level) {

@@ -9,10 +9,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "arctranslocators:item_import_translocator"
+          "name": "arctranslocators:power_translocator"
         }
       ]
     }
   ],
-  "random_sequence": "arctranslocators:blocks/item_import_translocator"
+  "random_sequence": "arctranslocators:blocks/power_translocator"
 }

@@ -97,7 +97,7 @@ public final class Plate {
     }
 
     public boolean isImport() {
-        return PlateBlock.isImport(owner.getBlockState(), face);
+        return PlateBlock.mode(owner.getBlockState(), face) == PlateBlock.Mode.IMPORT;
     }
 
     public Direction facing() {
@@ -173,6 +173,8 @@ public final class Plate {
         if (!export.links.contains(me)) {
             export.links.add(me);
         }
+        setMode(PlateBlock.Mode.IMPORT);
+        export.setMode(PlateBlock.Mode.EXPORT);
         owner.sync();
         export.owner.sync();
         return LinkResult.LINKED;
@@ -182,9 +184,39 @@ public final class Plate {
         links.remove(other);
         Plate peer = at(level(), other);
         if (peer != null && peer.links.remove(ref())) {
+            peer.refreshMode();
             peer.owner.sync();
         }
+        refreshMode();
         owner.sync();
+    }
+
+    public PlateBlock.Mode mode() {
+        return PlateBlock.mode(owner.getBlockState(), face);
+    }
+
+    private void setMode(PlateBlock.Mode mode) {
+        if (mode == mode()) {
+            return;
+        }
+        BlockPos pos = owner.getBlockPos();
+        if (mode != PlateBlock.Mode.IMPORT) {
+            Containers.dropContents(level(), pos, items);
+            items.clear();
+        }
+        // only an Import uses upgrades
+        if (mode == PlateBlock.Mode.EXPORT) {
+            Containers.dropContents(level(), pos, upgrades);
+            upgrades.clearContent();
+        }
+        level().setBlock(pos, PlateBlock.withMode(owner.getBlockState(), face, mode), Block.UPDATE_ALL);
+    }
+
+    /** A plate with no links left is off again. */
+    void refreshMode() {
+        if (links.isEmpty() && level() != null && !level().isClientSide()) {
+            setMode(PlateBlock.Mode.OFF);
+        }
     }
 
     public void raise(int index) {
@@ -230,6 +262,7 @@ public final class Plate {
             return peer == null || peer.kind() != kind() || peer.isImport() == isImport() || !peer.links.contains(ref());
         });
         if (removed) {
+            refreshMode();
             sync();
         }
     }
@@ -614,6 +647,10 @@ public final class Plate {
         for (PlateRef other : List.copyOf(links)) {
             Plate peer = at(level(), other);
             if (peer != null && peer.links.remove(ref())) {
+                // a plate in the same space is handled by whoever is removing this one
+                if (!other.pos().equals(pos)) {
+                    peer.refreshMode();
+                }
                 peer.owner.sync();
             }
         }

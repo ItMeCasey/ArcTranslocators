@@ -10,7 +10,9 @@ import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import com.itmecasey.barelycore.api.client.widget.GlyphButton;
 import com.itmecasey.barelycore.api.client.widget.TextButton;
+import com.itmecasey.barelycore.api.gui.Glyph;
 import com.itmecasey.barelycore.api.theme.Theme.Color;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,8 +44,8 @@ public class GuideScreen extends CoreContainerScreen<GuideMenu> {
     private List<Chapter> chapters;
     private int chapter;
     private int page;
-    private TextButton previous;
-    private TextButton next;
+    private GlyphButton previous;
+    private GlyphButton next;
 
     public GuideScreen() {
         super(new GuideMenu(), Minecraft.getInstance().player.getInventory(), Component.translatable("gui.arctranslocators.guide"), WIDTH, HEIGHT);
@@ -98,19 +100,16 @@ public class GuideScreen extends CoreContainerScreen<GuideMenu> {
         String e = "minecraft:ender_pearl", b = "minecraft:bucket", rb = "minecraft:redstone_block", a = "minecraft:amethyst_shard";
         return List.of(
                 new Chapter("start", stack("guide_book"), List.of(picture("start.1", "overview"), picture("start.2", "links"))),
-                new Chapter("plates", stack("item_import_translocator"), List.of(picture("plates.items", "item"),
+                new Chapter("plates", stack("item_translocator"), List.of(picture("plates.items", "item"),
                         picture("plates.fluids", "fluid"), picture("plates.power", "power"))),
                 new Chapter("linking", stack("translocator_linker"), List.of(picture("linking.1", "links"), text("linking.2"))),
                 new Chapter("sharing", stack("minecraft:comparator"), List.of(text("sharing.1"), text("sharing.2"), text("sharing.3"))),
                 new Chapter("upgrades", stack("speed_upgrade"), List.of(text("upgrades.1"), text("upgrades.items"),
                         text("upgrades.fluids"), text("upgrades.power"), text("upgrades.range"))),
                 new Chapter("recipes", stack("minecraft:crafting_table"), List.of(
-                        recipe("item_import_translocator", i, r, i, c, e, c, "", "", ""),
-                        recipe("item_export_translocator", c, e, c, i, r, i, "", "", ""),
-                        recipe("fluid_import_translocator", c, b, c, c, r, c, "", "", ""),
-                        recipe("fluid_export_translocator", c, r, c, c, b, c, "", "", ""),
-                        recipe("power_import_translocator", g, rb, g, c, r, c, "", "", ""),
-                        recipe("power_export_translocator", c, r, c, g, rb, g, "", "", ""),
+                        recipe("item_translocator", i, r, i, c, e, c, "", "", ""),
+                        recipe("fluid_translocator", c, b, c, c, r, c, "", "", ""),
+                        recipe("power_translocator", g, rb, g, c, r, c, "", "", ""),
                         recipe("translocator_linker", "", a, "", g, a, g, "", "minecraft:stick", ""),
                         recipe("speed_upgrade", "", r, "", r, "minecraft:clock", r, "", r, ""),
                         recipe("capacity_upgrade", "", i, "", i, "minecraft:chest", i, "", i, ""),
@@ -130,8 +129,8 @@ public class GuideScreen extends CoreContainerScreen<GuideMenu> {
             addRenderableWidget(new TextButton(x + 27, y + 30 + n * 22, SIDE - 32,
                     Component.translatable("book.arctranslocators.chapter." + chapters.get(n).key()), () -> open(index)));
         }
-        previous = addRenderableWidget(new TextButton(x + BODY_X, y + HEIGHT - 20, 24, Component.literal("<"), () -> turn(-1)));
-        next = addRenderableWidget(new TextButton(x + WIDTH - 34, y + HEIGHT - 20, 24, Component.literal(">"), () -> turn(1)));
+        previous = addRenderableWidget(GlyphButton.plain(x + BODY_X, y + HEIGHT - 21, 16, Glyph.CHEVRON_LEFT, () -> false, () -> turn(-1), Component.translatable("gui.arctranslocators.previous")));
+        next = addRenderableWidget(GlyphButton.plain(x + WIDTH - 26, y + HEIGHT - 21, 16, Glyph.CHEVRON_RIGHT, () -> false, () -> turn(1), Component.translatable("gui.arctranslocators.next")));
         updateWidgets();
     }
 

@@ -9,10 +9,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "arctranslocators:fluid_import_translocator"
+          "name": "arctranslocators:item_translocator"
         }
       ]
     }
   ],
-  "random_sequence": "arctranslocators:blocks/fluid_import_translocator"
+  "random_sequence": "arctranslocators:blocks/item_translocator"
 }

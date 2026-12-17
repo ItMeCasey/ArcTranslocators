@@ -1,6 +1,8 @@
 package com.itmecasey.arctranslocators.item;
 
+import com.itmecasey.arctranslocators.Kind;
 import com.itmecasey.arctranslocators.plate.PlateBlock;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,7 +46,8 @@ public class PlateItem extends BlockItem {
         }
         if (!level.isClientSide()) {
             String name = BuiltInRegistries.ITEM.getKey(this).getPath();
-            level.setBlock(space, there.setValue(PlateBlock.SECOND, PlateBlock.Second.of(name)).setValue(PlateBlock.SECOND_FACING, face), 3);
+            Kind kind = Kind.valueOf(name.split("_")[0].toUpperCase(Locale.ROOT));
+            level.setBlock(space, there.setValue(PlateBlock.SECOND, PlateBlock.Second.of(kind, PlateBlock.Mode.OFF)).setValue(PlateBlock.SECOND_FACING, face), 3);
             level.playSound(null, space, SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (context.getPlayer() == null || !context.getPlayer().hasInfiniteMaterials()) {
                 context.getItemInHand().shrink(1);

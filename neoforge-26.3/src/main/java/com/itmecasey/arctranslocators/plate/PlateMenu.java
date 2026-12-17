@@ -18,10 +18,10 @@ import net.minecraft.world.level.material.Fluids;
 /** A plate's settings. Upgrades are real slots; everything else arrives as a button number. */
 public class PlateMenu extends AbstractContainerMenu {
     public static final List<String> UPGRADES = List.of("speed_upgrade", "capacity_upgrade", "range_upgrade");
-    public static final int UPGRADE_X = 24;
-    public static final int UPGRADE_Y = 18;
-    public static final int UPGRADE_STEP = 58;
-    public static final int INVENTORY_X = 33;
+    public static final int UPGRADE_X = 8;
+    public static final int UPGRADE_Y = 64;
+    public static final int UPGRADE_STEP = 56;
+    public static final int INVENTORY_X = 8;
     public static final int INVENTORY_Y = 150;
 
     public static final int REDSTONE = 0;
@@ -42,7 +42,7 @@ public class PlateMenu extends AbstractContainerMenu {
         this.ref = ref;
         this.owner = inventory.player;
         Plate plate = plate();
-        if (plate == null || plate.isImport()) {
+        if (plate == null || plate.mode() != PlateBlock.Mode.EXPORT) {
             Container container = plate != null && !owner.level().isClientSide() ? plate.upgrades() : new SimpleContainer(3);
             for (int i = 0; i < 3; i++) {
                 String name = UPGRADES.get(i);

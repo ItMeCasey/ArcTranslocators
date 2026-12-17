@@ -50,6 +50,7 @@ public final class Tour {
     }
 
     private static final Deque<Step> STEPS = new ArrayDeque<>();
+    private static volatile String fluidShown = "minecraft:water";
     private static boolean loading;
     private static boolean planned;
     private static int idle;
@@ -66,7 +67,7 @@ public final class Tour {
             BarelyCoreEvents.serverTick(server -> {
                 ServerLevel level = server.overworld();
                 if (g != 0 && level.getGameTime() % 8 == 0) {
-                    pulse(level, 4, "minecraft:water");
+                    pulse(level, 4, fluidShown);
                     pulse(level, 8, "");
                 }
             });
@@ -169,7 +170,7 @@ public final class Tour {
             for (int x : new int[] {0, 5}) {
                 command("setblock " + x + " " + g + " " + z + " " + hosts[i]);
                 command("setblock " + x + " " + (g + 1) + " " + z + " arctranslocators:" + kinds[i]
-                        + (x == 0 ? "_import" : "_export") + "_translocator[facing=down]");
+                        + "_translocator[facing=down]");
             }
         }
         onServer(player -> {
@@ -215,6 +216,9 @@ public final class Tour {
             });
         });
         shot(120, "01_beams");
+        then(2, () -> fluidShown = "minecraft:lava");
+        shot(70, "21_lava");
+        then(2, () -> fluidShown = "minecraft:water");
         then(5, () -> command("tp @s 7.4 " + (g + 3) + " -3.2 42 34"));
         shot(60, "02_beams_side");
         then(5, () -> command("tp @s 0.5 " + (g + 1.3) + " -1.3 0 52"));
@@ -322,8 +326,8 @@ public final class Tour {
             onServer(player -> {
                 ServerLevel level = player.level();
                 // both plates go in the way a player places them: the item, used on each barrel's face
-                place(player, "item_import_translocator", new BlockPos(0, g, 115), Direction.EAST);
-                place(player, "item_export_translocator", new BlockPos(2, g, 115), Direction.WEST);
+                place(player, "item_translocator", new BlockPos(0, g, 115), Direction.EAST);
+                place(player, "item_translocator", new BlockPos(2, g, 115), Direction.WEST);
                 System.out.println("TRANSLOCATORS-TOUR gap block: " + level.getBlockState(new BlockPos(1, g, 115)));
                 PlateBlockEntity space = (PlateBlockEntity) level.getBlockEntity(new BlockPos(1, g, 115));
                 Plate in = space.plate(Direction.WEST);
@@ -421,7 +425,7 @@ public final class Tour {
     }
 
     private static void put(int x, int y, int z, boolean in, String facing) {
-        command("setblock " + x + " " + (g + y) + " " + z + " arctranslocators:item_" + (in ? "import" : "export") + "_translocator[facing=" + facing + "]");
+        command("setblock " + x + " " + (g + y) + " " + z + " arctranslocators:item_translocator[facing=" + facing + "]");
     }
 
     /** Four item layouts, spaced out along z. */
