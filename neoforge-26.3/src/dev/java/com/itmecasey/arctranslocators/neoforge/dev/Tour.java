@@ -261,10 +261,118 @@ public final class Tour {
         shot(30, "12_book_upgrades");
         then(5, () -> guide(5, 6));
         shot(30, "13_book_recipe");
+        // click the recipe's result: with BEI installed its recipe window opens
+        then(5, () -> {
+            var screen = Minecraft.getInstance().gui.screen();
+            int x = (screen.width - 336) / 2 + 108 + (218 - 120) / 2 + 109;
+            int y = (screen.height - 228) / 2 + 54 + 29;
+            var event = new net.minecraft.client.input.MouseButtonEvent(x, y,
+                    new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
+            screen.mouseClicked(event, false);
+            screen.mouseReleased(event);
+        });
+        shot(50, "14_book_click");
+        then(5, () -> {
+            if (com.itmecasey.barelycore.api.compat.BarelyCoreMods.isLoaded("bei")) {
+                try {
+                    Class<?> facade = Class.forName("com.itmecasey.bei.client.ViewerFacade");
+                    ItemStack linker = new ItemStack(ModContent.items().get("translocator_linker"));
+                    Object set = facade.getMethod("setBookmarked", ItemStack.class, boolean.class).invoke(null, linker, true);
+                    Object has = facade.getMethod("bookmarked", ItemStack.class).invoke(null, linker);
+                    System.out.println("TRANSLOCATORS-TOUR bei bookmark set=" + set + " bookmarked=" + has);
+                    facade.getMethod("setBookmarked", ItemStack.class, boolean.class).invoke(null, linker, false);
+                } catch (ReflectiveOperationException e) {
+                    System.out.println("TRANSLOCATORS-TOUR bei failed " + e);
+                }
+            }
+            Minecraft.getInstance().gui.setScreen(null);
+        });
+        then(10, () -> {
+            if (!Minecraft.getInstance().gui.hud.isHidden()) {
+                Minecraft.getInstance().gui.hud.toggle();
+            }
+            onServer(player -> {
+                player.getInventory().clearContent();
+                player.setGameMode(GameType.CREATIVE);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+            });
+            layouts();
+        });
+        then(10, () -> command("tp @s 2.5 " + (g + 1.6) + " 25.2 0 12"));
+        shot(140, "15_side_to_side");
+        then(5, () -> command("tp @s 2 " + (g + 2.4) + " 45.2 0 20"));
+        shot(140, "16_side_to_top");
+        then(5, () -> {
+            command("setblock 0 " + (g + 3) + " 63 minecraft:barrier");
+            command("tp @s 0.5 " + (g + 4) + " 63.5 0 32");
+        });
+        shot(160, "17_one_to_many");
+        then(5, () -> {
+            command("setblock 0 " + (g + 3) + " 87 minecraft:barrier");
+            command("tp @s 0.5 " + (g + 4) + " 87.5 0 32");
+        });
+        shot(160, "18_many_to_one");
         then(40, () -> {
             System.out.println("TRANSLOCATORS-TOUR done");
             Minecraft.getInstance().stop();
         });
+    }
+
+    private static void barrel(int x, int z) {
+        command("setblock " + x + " " + g + " " + z + " minecraft:barrel");
+    }
+
+    private static void put(int x, int y, int z, boolean in, String facing) {
+        command("setblock " + x + " " + (g + y) + " " + z + " arctranslocators:item_" + (in ? "import" : "export") + "_translocator[facing=" + facing + "]");
+    }
+
+    /** Four item layouts, spaced out along z. */
+    private static void layouts() {
+        // side to side: plates on the facing sides of two barrels
+        barrel(0, 30);
+        barrel(5, 30);
+        put(1, 0, 30, true, "west");
+        put(4, 0, 30, false, "east");
+        // side to top
+        barrel(0, 50);
+        barrel(4, 50);
+        put(1, 0, 50, true, "west");
+        put(4, 1, 50, false, "down");
+        // one to many
+        barrel(0, 68);
+        put(0, 1, 68, true, "down");
+        for (int x : new int[] {-3, 0, 3}) {
+            barrel(x, 71);
+            put(x, 1, 71, false, "down");
+        }
+        // many to one
+        barrel(0, 95);
+        put(0, 1, 95, false, "down");
+        for (int x : new int[] {-3, 0, 3}) {
+            barrel(x, 92);
+            put(x, 1, 92, true, "down");
+        }
+        onServer(player -> {
+            ServerLevel level = player.level();
+            link(level, new BlockPos(1, g, 30), new BlockPos(4, g, 30), new BlockPos(0, g, 30));
+            link(level, new BlockPos(1, g, 50), new BlockPos(4, g + 1, 50), new BlockPos(0, g, 50));
+            for (int x : new int[] {-3, 0, 3}) {
+                link(level, new BlockPos(0, g + 1, 68), new BlockPos(x, g + 1, 71), new BlockPos(0, g, 68));
+                link(level, new BlockPos(x, g + 1, 92), new BlockPos(0, g + 1, 95), new BlockPos(x, g, 92));
+            }
+        });
+    }
+
+    private static void link(ServerLevel level, BlockPos from, BlockPos to, BlockPos source) {
+        PlateBlockEntity in = (PlateBlockEntity) level.getBlockEntity(from);
+        in.upgrades().setItem(0, new ItemStack(ModContent.items().get("speed_upgrade"), 2));
+        in.upgrades().setItem(2, new ItemStack(ModContent.items().get("range_upgrade"), 2));
+        in.link((PlateBlockEntity) level.getBlockEntity(to));
+        Container box = (Container) level.getBlockEntity(source);
+        for (int slot = 0; slot < box.getContainerSize(); slot++) {
+            box.setItem(slot, new ItemStack(slot % 2 == 0 ? Items.DIAMOND : Items.GOLD_INGOT, 64));
+        }
     }
 
     private static void guide(int chapter, int pages) {

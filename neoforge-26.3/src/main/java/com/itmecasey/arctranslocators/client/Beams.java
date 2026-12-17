@@ -33,7 +33,7 @@ public final class Beams {
     /** How long a beam stays up after the last pulse; pulses come at most every 8 ticks and at least every 20. */
     private static final int LINGER = 26;
     private static final int PLASMA = 0xA94BFF;
-    private static final int LIGHTNING = 0xFFD84A;
+    private static final int LIGHTNING = 0x28D8FF;
 
     private record Key(BlockPos from, BlockPos to) {
     }
@@ -47,22 +47,24 @@ public final class Beams {
         boolean active;
         String look = "";
 
-        /** A point on the beam, on the same curve as Arc Effects' bezier path. */
+        /** A point on the beam: a curve that leaves each plate the way it faces and arrives the same way. */
         public Vec3 at(double t) {
-            Vec3 d = end.subtract(start);
-            double length = d.length();
-            Vec3 n = d.normalize();
-            Vec3 side = n.cross(Math.abs(n.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
-            Vec3 lift = new Vec3(0, length * 0.28, 0).add(side.scale(length * 0.16));
-            Vec3 p1 = start.lerp(end, 0.3).add(lift);
-            Vec3 p2 = start.lerp(end, 0.7).add(lift);
             double s = 1 - t;
-            return start.scale(s * s * s).add(p1.scale(3 * s * s * t)).add(p2.scale(3 * s * t * t)).add(end.scale(t * t * t));
+            return start.scale(s * s * s).add(first.scale(3 * s * s * t)).add(second.scale(3 * s * t * t)).add(end.scale(t * t * t));
         }
 
-        Beam(Vec3 start, Vec3 end) {
-            this.start = start;
-            this.end = end;
+        final Vec3 first;
+        final Vec3 second;
+
+        Beam(BlockPos from, Direction fromHost, BlockPos to, Direction toHost) {
+            start = face(from, fromHost);
+            end = face(to, toHost);
+            double length = start.distanceTo(end);
+            double reach = Math.max(0.7, Math.min(2.6, length * 0.4));
+            // plates facing the same way, or each other, still get some bow
+            Vec3 lift = fromHost.getAxis().isHorizontal() && toHost.getAxis().isHorizontal() ? new Vec3(0, length * 0.16, 0) : Vec3.ZERO;
+            first = start.add(fromHost.getOpposite().getUnitVec3().scale(reach)).add(lift);
+            second = end.add(toHost.getOpposite().getUnitVec3().scale(reach)).add(lift);
         }
     }
 
@@ -99,7 +101,7 @@ public final class Beams {
 
     private static Beam beam(PlateBlockEntity from, PlateBlockEntity to) {
         return BEAMS.computeIfAbsent(new Key(from.getBlockPos(), to.getBlockPos()),
-                key -> new Beam(face(key.from(), from.facing()), face(key.to(), to.facing())));
+                key -> new Beam(key.from(), from.facing(), key.to(), to.facing()));
     }
 
     private static void show(Beam beam, Kind kind, int intensity) {
@@ -110,11 +112,15 @@ public final class Beams {
         }
         beam.look = look;
         ArcEffects.Builder effect = switch (kind) {
-            case ITEM -> ArcEffects.beam("bezier", "plasma").color(PLASMA).width(0.6f);
-            case FLUID -> ArcEffects.beam("bezier", "water").color(tint(beam.what)).width(0.6f);
-            case POWER -> ArcEffects.beam("bezier", "lightning").light(6).color(LIGHTNING).width(0.5f + intensity / 160f).power(intensity / 100f);
+            case ITEM -> ArcEffects.beam("chain", "plasma").color(PLASMA).width(0.6f);
+            case FLUID -> ArcEffects.beam("chain", "water").color(tint(beam.what)).width(0.6f);
+            case POWER -> ArcEffects.beam("chain", "lightning").light(6).colors(0x0B4FD0, 0x28C8FF, 0xD8F6FF).arcColors(0x1878FF, 0xD8F6FF).width(0.5f + intensity / 160f).power(intensity / 100f);
         };
-        effect.from(Anchor.at(beam.start)).to(Anchor.at(beam.end)).life(0).silent();
+        effect.count(CurvedBeams.MARK).from(Anchor.at(beam.start));
+        for (int i = 1; i <= 24; i++) {
+            effect.to(Anchor.at(beam.at(i / 24.0)));
+        }
+        effect.life(0).silent();
         if (!beam.active) {
             effect.strength(0.25f).light(0);
         }

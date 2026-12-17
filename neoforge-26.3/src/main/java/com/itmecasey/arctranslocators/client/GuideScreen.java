@@ -2,8 +2,14 @@ package com.itmecasey.arctranslocators.client;
 
 import com.itmecasey.arctranslocators.ModContent;
 import com.itmecasey.arctranslocators.ModInfo;
+import com.itmecasey.arctranslocators.compat.jei.TranslocatorsJeiPlugin;
+import com.itmecasey.arctranslocators.compat.rei.ReiViewer;
 import com.itmecasey.barelycore.api.client.Canvas;
-import com.itmecasey.barelycore.api.client.screen.CoreScreen;
+import com.itmecasey.barelycore.api.client.screen.CoreContainerScreen;
+import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import com.itmecasey.barelycore.api.client.widget.TextButton;
 import com.itmecasey.barelycore.api.theme.Theme.Color;
 import java.util.List;
@@ -14,12 +20,13 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 /** The guide book: chapters down the left, pages with pictures, items and recipes on the right. */
-public class GuideScreen extends CoreScreen {
+public class GuideScreen extends CoreContainerScreen<GuideMenu> {
     private static final int WIDTH = 336;
     private static final int HEIGHT = 228;
     private static final int SIDE = 98;
-    private static final int BODY_X = SIDE + 10;
-    private static final int BODY_WIDTH = WIDTH - BODY_X - 10;
+    static final int RECIPE_Y = 54;
+    static final int BODY_X = SIDE + 10;
+    static final int BODY_WIDTH = WIDTH - BODY_X - 10;
 
     /** A page: its text is {@code book.arctranslocators.<key>}; it shows a picture, a recipe, or neither. */
     record Page(String key, String picture, Recipe recipe) {
@@ -39,7 +46,35 @@ public class GuideScreen extends CoreScreen {
     private TextButton next;
 
     public GuideScreen() {
-        super(Component.translatable("gui.arctranslocators.guide"), WIDTH, HEIGHT);
+        super(new GuideMenu(), Minecraft.getInstance().player.getInventory(), Component.translatable("gui.arctranslocators.guide"), WIDTH, HEIGHT);
+    }
+
+    /** Nothing here moves: a click on an item opens its recipes (left) or what it is used in (right), in the installed viewer. */
+    @Override
+    protected void slotClicked(Slot slot, int slotId, int buttonNum, ContainerInput input) {
+        if (slot == null || !slot.hasItem() || input != ContainerInput.PICKUP) {
+            return;
+        }
+        ItemStack stack = slot.getItem().copy();
+        boolean uses = buttonNum == 1;
+        // each viewer's classes are only touched when that viewer is installed
+        if (BarelyCoreMods.isLoaded("bei")) {
+            try {
+                Class.forName("com.itmecasey.bei.client.ViewerFacade").getMethod("showRecipes", ItemStack.class, boolean.class)
+                        .invoke(null, stack, uses);
+            } catch (ReflectiveOperationException e) {
+                System.err.println("Arc Translocators could not open BEI: " + e);
+            }
+        } else if (BarelyCoreMods.isLoaded("jei")) {
+            TranslocatorsJeiPlugin.show(stack, uses);
+        } else if (BarelyCoreMods.isLoaded("roughlyenoughitems")) {
+            ReiViewer.show(stack, uses);
+        }
+    }
+
+    @Override
+    protected void drawLabels(Canvas canvas, int mouseX, int mouseY) {
+        canvas.text(title, 8, 6, canvas.color(Color.TEXT));
     }
 
     private static ItemStack stack(String id) {
@@ -121,6 +156,13 @@ public class GuideScreen extends CoreScreen {
 
     @Override
     protected void updateWidgets() {
+        if (chapters != null) {
+            Recipe recipe = chapters.get(chapter).pages().get(page).recipe();
+            for (int n = 0; n < 10; n++) {
+                String id = recipe == null ? "" : n == 9 ? recipe.result() : recipe.cells()[n];
+                menu.shown.setItem(n, id.isEmpty() ? ItemStack.EMPTY : stack(id));
+            }
+        }
         if (previous != null) {
             previous.active = chapter > 0 || page > 0;
             next.active = chapter < chapters.size() - 1 || page < chapters.get(chapter).pages().size() - 1;
@@ -159,7 +201,7 @@ public class GuideScreen extends CoreScreen {
             by += size + 7;
         }
         if (shown.recipe() != null) {
-            recipe(canvas, shown.recipe(), bx, by + 24, mouseX, mouseY);
+            recipe(canvas, bx, y + RECIPE_Y);
         } else {
             for (FormattedCharSequence line : canvas.font().split(Component.translatable("book.arctranslocators." + shown.key()), BODY_WIDTH)) {
                 canvas.raw().text(canvas.font(), line, bx, by, color, false);
@@ -170,28 +212,15 @@ public class GuideScreen extends CoreScreen {
         canvas.text(count, bx + (BODY_WIDTH - canvas.textWidth(count)) / 2, y + HEIGHT - 17, color);
     }
 
-    private void recipe(Canvas canvas, Recipe recipe, int left, int top, int mouseX, int mouseY) {
+    private void recipe(Canvas canvas, int left, int top) {
         int gx = left + (BODY_WIDTH - 120) / 2;
-        ItemStack hovered = ItemStack.EMPTY;
         for (int n = 0; n < 10; n++) {
             boolean result = n == 9;
             int sx = result ? gx + 100 : gx + n % 3 * 20;
             int sy = result ? top + 20 : top + n / 3 * 20;
             canvas.fill(sx, sy, sx + 18, sy + 18, 0x30604080);
             canvas.outline(sx, sy, 18, 18, result ? 0xFFB850E4 : 0x60808080);
-            String id = result ? recipe.result() : recipe.cells()[n];
-            if (id.isEmpty()) {
-                continue;
-            }
-            ItemStack stack = stack(id);
-            canvas.fakeItem(stack, sx + 1, sy + 1);
-            if (mouseX >= sx && mouseX < sx + 18 && mouseY >= sy && mouseY < sy + 18) {
-                hovered = stack;
-            }
         }
         canvas.text(Component.literal("->"), gx + 71, top + 25, canvas.color(Color.TEXT));
-        if (!hovered.isEmpty()) {
-            canvas.tooltip(List.of(hovered.getHoverName()), mouseX, mouseY);
-        }
     }
 }

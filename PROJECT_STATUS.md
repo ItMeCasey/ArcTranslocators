@@ -24,6 +24,6 @@ Spend: none
 
 ## Testing and release
 - [ ] Shared CI installed and green (w:1)
-- [ ] Recipe viewer and in-world info integrations (w:3)
+- [~] Recipe viewer and in-world info integrations: book opens BEI, JEI and REI; in-world info not started (w:3)
 - [ ] ModJS global and KubeJS support (w:3)
 - [ ] First beta on CurseForge (w:1)

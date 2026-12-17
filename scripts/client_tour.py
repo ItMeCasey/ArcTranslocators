@@ -28,7 +28,13 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-command = f'cd /d "{FOLDER}" && set "ARCTRANSLOCATORS_TOUR=shots"&& {GRADLE} runClient -PdevTools --no-daemon'
+# set ARCTRANSLOCATORS_BEI_JAR to run the tour with BEI installed
+bei = os.environ.get("ARCTRANSLOCATORS_BEI_JAR", "")
+mods = f' "-PbeiJar={bei}"' if bei else ""
+# "python scripts/client_tour.py jei" (or rei) runs it with that viewer installed
+if len(sys.argv) > 1:
+    mods = f" -PdevMods={sys.argv[1]}"
+command = f'cd /d "{FOLDER}" && set "ARCTRANSLOCATORS_TOUR=shots"&& {GRADLE} runClient -PdevTools{mods} --no-daemon'
 if LOG.exists():
     LOG.unlink()
 launcher("-Run", "-RunDir", str(FOLDER / "run"), "-Command", command)

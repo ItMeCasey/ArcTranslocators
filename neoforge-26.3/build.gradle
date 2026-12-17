@@ -58,12 +58,31 @@ repositories {
             credentials { username = imcUser; password = imcPass }
             content { includeGroup 'com.itmecasey' }
         }
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'curse.maven'; includeGroup 'me.shedaniel.cloth' }
+        }
     }
 }
 
 dependencies {
     implementation "com.itmecasey:barelycore:${minecraft_version}-neoforge-${barelycore_version}"
     implementation "com.itmecasey:arceffects:${minecraft_version}-neoforge-${arceffects_version}"
+    // recipe viewers: compiled against, never required. In a dev run: -PdevMods=jei (or rei), or -PbeiJar=<path>
+    compileOnly 'curse.maven:jei-238222:9453343'
+    compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    compileOnly 'curse.maven:architectury-api-419699:9111315'
+    def devMods = (project.findProperty('devMods') ?: '').toString().split(',')
+    if (devMods.contains('jei')) runtimeOnly 'curse.maven:jei-238222:9453343'
+    if (devMods.contains('rei')) {
+        runtimeOnly 'curse.maven:roughly-enough-items-310111:9090699'
+        runtimeOnly 'curse.maven:architectury-api-419699:9111315'
+        runtimeOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+        runtimeOnly 'me.shedaniel.cloth:cloth-config-neoforge:26.3.159'
+    }
+    if (project.hasProperty('beiJar')) runtimeOnly files(project.property('beiJar'))
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

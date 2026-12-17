@@ -13,6 +13,7 @@ public final class TranslocatorsClient {
     public static void init() {
         BarelyCoreClient.screen(Menus.PLATE, PlateScreen::new);
         BarelyCoreClient.blockEntityRenderer(ModContent::plateType, context -> new PlateRenderer());
+        CurvedBeams.install();
         BarelyCoreClient.tick(Beams::tick);
         PulsePayload.handler = Beams::pulse;
         com.itmecasey.arctranslocators.item.GuideBookItem.opener =
