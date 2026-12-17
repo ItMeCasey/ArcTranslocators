@@ -1,15 +1,19 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-16
-Summary: Faceplates that move items, fluids and power wirelessly between nearby blocks, linked with visible arc beams.
+Summary: Faceplates that move items, fluids and power wirelessly between nearby blocks, linked with curved Arc Effects beams; first iteration built on NeoForge 26.3, waiting for Casey to play it.
 Spend: none
 
 ## Foundation
 - [x] Repository, pinned scaffold and Command Center entry (w:1)
 
 ## First iteration
-- [ ] Feature code (w:5)
-- [ ] Unit tests and headless self test pass locally (w:2)
+- [x] Plates, linker, links, transfers, upgrades, filters, redstone, arbitration, range (w:5)
+- [x] Settings screen (w:2)
+- [x] Curved beams with items riding them (w:3)
+- [x] Plate models, linker model, upgrade icons, recipes (w:3)
+- [x] Guide book with its own screen: chapters, pictures, recipes (w:3)
+- [x] Unit tests and headless self test pass locally (w:2)
 - [ ] Casey has played it and approved it (w:1)
 
 ## Branding and listing

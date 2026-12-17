@@ -15,5 +15,7 @@ public final class TranslocatorsClient {
         BarelyCoreClient.blockEntityRenderer(ModContent::plateType, context -> new PlateRenderer());
         BarelyCoreClient.tick(Beams::tick);
         PulsePayload.handler = Beams::pulse;
+        com.itmecasey.arctranslocators.item.GuideBookItem.opener =
+                () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new GuideScreen());
     }
 }

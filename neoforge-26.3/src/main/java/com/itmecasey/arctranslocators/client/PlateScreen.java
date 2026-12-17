@@ -23,11 +23,11 @@ import net.minecraft.world.level.material.Fluids;
 /** A plate's settings: upgrades, redstone, arbitration, filter and its links. */
 public class PlateScreen extends CoreContainerScreen<PlateMenu> {
     private static final int WIDTH = 228;
-    private static final int HEIGHT = 268;
+    private static final int HEIGHT = 232;
     private static final int LEFT = 8;
-    private static final int CONTROLS_Y = 53;
-    private static final int FILTER_Y = 84;
-    private static final int LINKS_Y = 122;
+    private static final int CONTROLS_Y = 38;
+    private static final int FILTER_Y = 57;
+    private static final int LINKS_Y = 89;
     private static final int ROWS = 3;
 
     private TextButton arbitration;
@@ -75,10 +75,10 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
                 int left = x + 33 + i * 18;
                 Runnable fromCursor = () -> send(PlateMenu.FILTER, slot, 0);
                 if (plate.kind() == Kind.ITEM) {
-                    addRenderableWidget(new GhostSlot(left, y + FILTER_Y + 11, () -> item(slot), ItemStack.EMPTY, fromCursor, text("filter"))
+                    addRenderableWidget(new GhostSlot(left, y + FILTER_Y + 10, () -> item(slot), ItemStack.EMPTY, fromCursor, text("filter"))
                             .onDrop(stack -> send(PlateMenu.FILTER, slot, BuiltInRegistries.ITEM.getId(stack.getItem()) + 1)));
                 } else {
-                    addRenderableWidget(new GhostFluidSlot(left, y + FILTER_Y + 11, () -> fluid(slot), fromCursor, text("filter"))
+                    addRenderableWidget(new GhostFluidSlot(left, y + FILTER_Y + 10, () -> fluid(slot), fromCursor, text("filter"))
                             .onDrop(fluid -> send(PlateMenu.FILTER, slot, BuiltInRegistries.FLUID.getId(fluid) + 1)));
                 }
             }
@@ -91,7 +91,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
             if (index >= shownLinks.size()) {
                 break;
             }
-            int top = y + LINKS_Y + 11 + row * 14;
+            int top = y + LINKS_Y + 10 + row * 14;
             if (index > 0) {
                 addRenderableWidget(new TextButton(x + WIDTH - 50, top, 20, text("link.up"), () -> send(PlateMenu.RAISE, 0, index)));
             }
@@ -159,7 +159,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
         int color = canvas.color(Color.TEXT);
         if (plate.isImport()) {
             for (int i = 0; i < 3; i++) {
-                canvas.text(text("upgrade." + i), x + PlateMenu.UPGRADE_X + 20, y + PlateMenu.UPGRADE_Y + 4, color);
+                canvas.text(text("upgrade." + i), x + PlateMenu.UPGRADE_X + i * PlateMenu.UPGRADE_STEP + 20, y + PlateMenu.UPGRADE_Y + 4, color);
             }
         }
         if (plate.kind() != Kind.POWER) {
@@ -175,7 +175,7 @@ public class PlateScreen extends CoreContainerScreen<PlateMenu> {
             Component line = plate.inRange(other)
                     ? text("link", other.getX(), other.getY(), other.getZ())
                     : text("link.out_of_range", other.getX(), other.getY(), other.getZ());
-            canvas.text(line, x + LEFT, y + LINKS_Y + 13 + row * 14, color);
+            canvas.text(line, x + LEFT, y + LINKS_Y + 12 + row * 14, color);
         }
     }
 }

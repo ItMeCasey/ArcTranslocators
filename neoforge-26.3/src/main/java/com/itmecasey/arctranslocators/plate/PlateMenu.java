@@ -20,10 +20,10 @@ import net.minecraft.world.level.material.Fluids;
 public class PlateMenu extends AbstractContainerMenu {
     public static final List<String> UPGRADES = List.of("speed_upgrade", "capacity_upgrade", "range_upgrade");
     public static final int UPGRADE_X = 24;
-    public static final int UPGRADE_Y = 31;
+    public static final int UPGRADE_Y = 18;
     public static final int UPGRADE_STEP = 58;
     public static final int INVENTORY_X = 33;
-    public static final int INVENTORY_Y = 184;
+    public static final int INVENTORY_Y = 150;
 
     public static final int REDSTONE = 0;
     public static final int ARBITRATION = 1;

@@ -2535,36 +2535,36 @@
     },
     "firstperson_righthand": {
       "rotation": [
-        5,
+        0,
         -20,
-        8
+        10
       ],
       "translation": [
         1.5,
-        2.5,
+        1,
         0
       ],
       "scale": [
-        0.55,
-        0.55,
-        0.55
+        0.3,
+        0.3,
+        0.3
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
-        5,
+        0,
         20,
-        -8
+        -10
       ],
       "translation": [
         1.5,
-        2.5,
+        1,
         0
       ],
       "scale": [
-        0.55,
-        0.55,
-        0.55
+        0.3,
+        0.3,
+        0.3
       ]
     }
   }

@@ -255,10 +255,25 @@ public final class Tour {
             minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND);
         });
         shot(50, "10_book");
+        then(5, () -> guide(1, 0));
+        shot(30, "11_book_plates");
+        then(5, () -> guide(4, 0));
+        shot(30, "12_book_upgrades");
+        then(5, () -> guide(5, 6));
+        shot(30, "13_book_recipe");
         then(40, () -> {
             System.out.println("TRANSLOCATORS-TOUR done");
             Minecraft.getInstance().stop();
         });
+    }
+
+    private static void guide(int chapter, int pages) {
+        if (Minecraft.getInstance().gui.screen() instanceof com.itmecasey.arctranslocators.client.GuideScreen book) {
+            book.open(chapter);
+            for (int i = 0; i < pages; i++) {
+                book.turn(1);
+            }
+        }
     }
 
     private record Item(String name) {

@@ -17,7 +17,7 @@ Casey's source spec and art: `arc_translocators_asset_pack.zip` in Downloads (DE
 - Power Translocator: Import and Export plates
 - Translocator Linker (tool)
 - Speed, Capacity and Range upgrade modules
-- Guide book: the vanilla book restyled to the mod's theme. Craftable and also given to each player on first join. Covers plates, linking, upgrades.
+- Guide book: vanilla book texture restyled to the theme, opening the mod's own screen with chapters, pictures and recipes (Casey, 2026-12-16). Craftable and also given to each player on first join. Covers plates, linking, upgrades.
 - Recipes, early-mid cost: item plates iron/copper + redstone + ender pearl; fluid plates copper + bucket; power plates gold + redstone block; linker amethyst + gold; upgrades redstone, iron, gold plus a theme item each.
 
 ## How it plays

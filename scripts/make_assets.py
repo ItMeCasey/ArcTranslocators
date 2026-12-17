@@ -195,8 +195,8 @@ LINKER_DISPLAY = {
     "fixed": {"rotation": [0, 0, -45], "scale": [0.75, 0.75, 0.75]},
     "thirdperson_righthand": {"rotation": [20, 0, 0], "translation": [0, 3, 1], "scale": [0.6, 0.6, 0.6]},
     "thirdperson_lefthand": {"rotation": [20, 0, 0], "translation": [0, 3, 1], "scale": [0.6, 0.6, 0.6]},
-    "firstperson_righthand": {"rotation": [5, -20, 8], "translation": [1.5, 2.5, 0], "scale": [0.55, 0.55, 0.55]},
-    "firstperson_lefthand": {"rotation": [5, 20, -8], "translation": [1.5, 2.5, 0], "scale": [0.55, 0.55, 0.55]},
+    "firstperson_righthand": {"rotation": [0, -20, 10], "translation": [1.5, 1, 0], "scale": [0.3, 0.3, 0.3]},
+    "firstperson_lefthand": {"rotation": [0, 20, -10], "translation": [1.5, 1, 0], "scale": [0.3, 0.3, 0.3]},
 }
 
 
@@ -311,6 +311,7 @@ LANG = {
     "gui.arctranslocators.arbitration.0": "Round robin",
     "gui.arctranslocators.arbitration.1": "Priority",
     "gui.arctranslocators.arbitration.2": "First available",
+    "gui.arctranslocators.guide": "Guide",
     "gui.arctranslocators.filter": "Filter",
     "gui.arctranslocators.whitelist": "Whitelist",
     "gui.arctranslocators.blacklist": "Blacklist",
@@ -319,18 +320,61 @@ LANG = {
     "gui.arctranslocators.link.out_of_range": "%s, %s, %s  Out of Range",
     "gui.arctranslocators.link.up": "Up",
     "gui.arctranslocators.link.remove": "X",
-    "book.arctranslocators.page1": "Arc Translocators\n\nFaceplates that move items, fluids and power between blocks a few steps apart.\n\nImport plates take things out of the block they are on. Export plates put things into theirs.",
-    "book.arctranslocators.page2": "Placing\n\nPlace a plate against the side of a chest, tank, machine or battery.\n\nIt is three pixels deep and falls off if that block is removed.",
-    "book.arctranslocators.page3": "Linking\n\nSneak + use a plate with the Translocator Linker to set it as From.\n\nUse a plate of the same type and the other direction to link them.\n\nSneak + use the air to clear From.",
-    "book.arctranslocators.page4": "Settings\n\nUse a plate with the Linker while no From is set.\n\nThere you find redstone control, sharing between links, the filter and the list of links.",
-    "book.arctranslocators.page5": "Many links\n\nMany Imports can feed one Export, and one Import can feed many Exports.\n\nRound robin takes turns, Priority follows the list, First available takes whoever is ready.",
-    "book.arctranslocators.page6": "Upgrades\n\nUpgrades go in Import plates.\n\nSpeed, up to 4: moves more often.\nCapacity, up to 4: moves more at once.\nRange, up to 2: reaches farther.",
-    "book.arctranslocators.page7": "Range\n\nNo Range upgrade: 3 blocks.\nOne: 5 blocks.\nTwo: 8 blocks.\n\nA link that is too long pauses until it is in range again.",
-    "book.arctranslocators.page8": "Without upgrades\n\nItems: 1 per second.\nFluids: 250 mB per second.\nPower: 250 FE per tick.\n\nFully upgraded: 1,280 items per second, 160,000 mB per second, 1,024,000 FE per tick.",
+    "book.arctranslocators.chapter.start": "Start",
+    "book.arctranslocators.chapter.plates": "Plates",
+    "book.arctranslocators.chapter.linking": "Linking",
+    "book.arctranslocators.chapter.sharing": "Settings",
+    "book.arctranslocators.chapter.upgrades": "Upgrades",
+    "book.arctranslocators.chapter.recipes": "Recipes",
+    "book.arctranslocators.start.1.title": "Arc Translocators",
+    "book.arctranslocators.start.1": "Faceplates that move items, fluids and power between blocks a few steps apart.",
+    "book.arctranslocators.start.2.title": "Import and Export",
+    "book.arctranslocators.start.2": "Import plates take things out of the block they are on. Export plates put things into theirs.",
+    "book.arctranslocators.plates.items.title": "Items",
+    "book.arctranslocators.plates.items": "Moves items between chests, barrels, furnaces and any other inventory.",
+    "book.arctranslocators.plates.fluids.title": "Fluids",
+    "book.arctranslocators.plates.fluids": "Moves fluids between tanks. The beam takes the color of the fluid.",
+    "book.arctranslocators.plates.power.title": "Power",
+    "book.arctranslocators.plates.power": "Moves FE between generators, batteries and machines.",
+    "book.arctranslocators.linking.1.title": "Making a link",
+    "book.arctranslocators.linking.1": "Sneak + use a plate with the Linker to set it as From. Then use a plate of the same type and the other direction.",
+    "book.arctranslocators.linking.2.title": "The Linker",
+    "book.arctranslocators.linking.2": "Sneak + use a plate: set From.\n\nUse another plate: link.\n\nSneak + use the air: clear From.\n\nUse a plate with no From set: open its settings.\n\nHolding the Linker shows the links around you.",
+    "book.arctranslocators.sharing.1.title": "Sharing",
+    "book.arctranslocators.sharing.1": "Many Imports can feed one Export, and one Import can feed many Exports.\n\nRound robin takes turns.\n\nPriority follows the list of links, top first.\n\nFirst available takes whoever is ready.",
+    "book.arctranslocators.sharing.2.title": "Filters",
+    "book.arctranslocators.sharing.2": "Item and fluid plates have nine filter slots, on Imports and Exports.\n\nClick a slot with an item, or a bucket for fluids. Click it with nothing to clear it.\n\nAn empty filter lets everything through.",
+    "book.arctranslocators.sharing.3.title": "Redstone",
+    "book.arctranslocators.sharing.3": "A plate can ignore redstone, run only with a signal, or run only without one.\n\nThe signal is read at the plate itself.",
+    "book.arctranslocators.upgrades.1.title": "Upgrades",
+    "book.arctranslocators.upgrades.1": "Upgrades go in Import plates and apply to all of that plate's links.\n\nSpeed, up to 4: moves more often.\n\nCapacity, up to 4: moves more at once.\n\nRange, up to 2: reaches farther.",
+    "book.arctranslocators.upgrades.items.title": "Item rates",
+    "book.arctranslocators.upgrades.items": "Every 20 / 10 / 5 / 2 / 1 ticks\nfor Speed 0 to 4.\n\n1 / 4 / 16 / 32 / 64 items\nfor Capacity 0 to 4.\n\nNo upgrades: 1 item a second.\nFully upgraded: 1,280 a second.",
+    "book.arctranslocators.upgrades.fluids.title": "Fluid rates",
+    "book.arctranslocators.upgrades.fluids": "Every 20 / 10 / 5 / 2 / 1 ticks\nfor Speed 0 to 4.\n\n250 mB, then 1 / 2 / 4 / 8 buckets\nfor Capacity 0 to 4.\n\nNo upgrades: 250 mB a second.\nFully upgraded: 160 buckets a second.",
+    "book.arctranslocators.upgrades.power.title": "Power rates",
+    "book.arctranslocators.upgrades.power": "250 / 1k / 4k / 16k / 64k FE a tick\nfor Capacity 0 to 4.\n\nSpeed multiplies that by\n1 / 2 / 4 / 8 / 16.\n\nFully upgraded: 1,024,000 FE a tick.",
+    "book.arctranslocators.upgrades.range.title": "Range",
+    "book.arctranslocators.upgrades.range": "No Range upgrade: 3 blocks.\nOne: 5 blocks.\nTwo: 8 blocks.\n\nA link that is too long pauses until it is in range again.",
 }
 
 
+def guide_pictures():
+    """Square crops of the client tour's frames, for the guide book. Kept as they are when no frames exist."""
+    frames = ROOT / "neoforge-26.3" / "run" / "screenshots"
+    crops = {"overview": ("01_beams", 219, 50, 360), "links": ("02_beams_side", 200, 40, 370), "item": ("03_item_import_close", 276, 60, 300),
+             "fluid": ("04_fluid_export_close", 276, 60, 300), "power": ("05_power_import_close", 276, 60, 300)}
+    for name, (frame, x, y, size) in crops.items():
+        source = frames / f"translocators_{frame}.png"
+        if source.exists():
+            image = Image.open(source).convert("RGBA")
+            k = image.width / 854
+            box_ = tuple(int(v * k) for v in (x, y, x + size, y + size))
+            save(image.crop(box_).resize((256, 256), Image.LANCZOS), ASSETS / "textures" / "gui" / "guide" / f"{name}.png")
+
+
 def main():
+    guide_pictures()
     for name, (back, rows, legend) in PLATES.items():
         atlas, elements = bake(plate(back, rows, legend))
         save(atlas, ASSETS / "textures" / "block" / f"{name}.png")
