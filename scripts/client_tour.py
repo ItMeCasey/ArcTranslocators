@@ -34,6 +34,11 @@ mods = f' "-PbeiJar={bei}"' if bei else ""
 # "python scripts/client_tour.py jei" (or rei) runs it with that viewer installed
 if len(sys.argv) > 1:
     mods = f" -PdevMods={sys.argv[1]}"
+    if sys.argv[1] == "smwti":
+        jars = sorted((ROOT.parent / "SMWTI/versions/mc26.3/neoforge/build/libs").glob("smwti-neoforge-26.3-*.jar"),
+                      key=lambda p: p.stat().st_mtime)
+        jar = [j for j in jars if "-api" not in j.name][-1].as_posix()
+        mods = f' "-PsmwtiJar={jar}"'
 command = f'cd /d "{FOLDER}" && set "ARCTRANSLOCATORS_TOUR=shots"&& {GRADLE} runClient -PdevTools{mods} --no-daemon'
 if LOG.exists():
     LOG.unlink()

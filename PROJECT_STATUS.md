@@ -23,7 +23,7 @@ Spend: none
 - [x] Wiki live (w:1)
 
 ## Testing and release
-- [ ] Shared CI installed and green (w:1)
-- [~] Recipe viewer and in-world info integrations: book opens BEI, JEI and REI; in-world info not started (w:3)
-- [ ] ModJS global and KubeJS support (w:3)
+- [x] Shared CI installed and green (w:1)
+- [x] Recipe viewer and in-world info integrations: BEI, JEI, REI, SMWTI, Jade (w:3)
+- [x] ModJS global and KubeJS bridge (no KubeJS build for 26.3 yet) (w:3)
 - [ ] First beta on CurseForge (w:1)

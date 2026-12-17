@@ -223,7 +223,7 @@ public final class Tour {
             if (Minecraft.getInstance().gui.hud.isHidden()) {
                 Minecraft.getInstance().gui.hud.toggle();
             }
-            command("tp @s 0.5 " + (g + 1.2) + " -1.5 0 48");
+            command("tp @s 0.5 " + (g + 1.2) + " -1.5 0 39");
         });
         shot(80, "00_info");
         then(5, () -> {
