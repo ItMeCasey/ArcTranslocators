@@ -1,5 +1,5 @@
 {
-  "stage": "curseforge",
+  "stage": "ci",
   "id": "arctranslocators",
   "name": "Arc Translocators",
   "repo": "ItMeCasey/ArcTranslocators",
