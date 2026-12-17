@@ -42,7 +42,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A faceplate, three pixels deep. FACING points from the plate to the block it is attached to. */
+/** A faceplate, two pixels deep. FACING points from the plate to the block it is attached to. */
 public class PlateBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     /** The second plate sharing the block space, if any, and the side its host is on. */
@@ -132,7 +132,7 @@ public class PlateBlock extends Block implements EntityBlock {
         Direction best = state.getValue(FACING);
         double nearest = Double.MAX_VALUE;
         for (Direction face : faces(state)) {
-            Vec3 middle = Vec3.atCenterOf(pos).add(face.getUnitVec3().scale(0.40625));
+            Vec3 middle = Vec3.atCenterOf(pos).add(face.getUnitVec3().scale(0.4375));
             double distance = Math.abs(hit.subtract(middle).dot(face.getUnitVec3()));
             if (distance < nearest) {
                 nearest = distance;
@@ -144,12 +144,12 @@ public class PlateBlock extends Block implements EntityBlock {
 
     private static Map<Direction, VoxelShape> shapes() {
         Map<Direction, VoxelShape> out = new EnumMap<>(Direction.class);
-        out.put(Direction.DOWN, box(2, 0, 2, 14, 3, 14));
-        out.put(Direction.UP, box(2, 13, 2, 14, 16, 14));
-        out.put(Direction.NORTH, box(2, 2, 0, 14, 14, 3));
-        out.put(Direction.SOUTH, box(2, 2, 13, 14, 14, 16));
-        out.put(Direction.WEST, box(0, 2, 2, 3, 14, 14));
-        out.put(Direction.EAST, box(13, 2, 2, 16, 14, 14));
+        out.put(Direction.DOWN, box(3, 0, 3, 13, 2, 13));
+        out.put(Direction.UP, box(3, 14, 3, 13, 16, 13));
+        out.put(Direction.NORTH, box(3, 3, 0, 13, 13, 2));
+        out.put(Direction.SOUTH, box(3, 3, 14, 13, 13, 16));
+        out.put(Direction.WEST, box(0, 3, 3, 2, 13, 13));
+        out.put(Direction.EAST, box(14, 3, 3, 16, 13, 13));
         return out;
     }
 

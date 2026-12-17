@@ -82,7 +82,7 @@ public final class Beams {
 
     /** The middle of the outward side of a plate. */
     static Vec3 face(BlockPos pos, Direction facing) {
-        double out = 5.0 / 16.0;
+        double out = 6.0 / 16.0;
         return Vec3.atCenterOf(pos).add(facing.getStepX() * out, facing.getStepY() * out, facing.getStepZ() * out);
     }
 

@@ -103,77 +103,28 @@ def save(image, path):
     image.save(path)
 
 
-# ---- plates. A map is the front as seen by the player: column = x, row = z, plate lying on the floor.
+# ---- plates: 10x10, two pixels deep. A frame, a flat face and one glowing mark: solid for Import, a ring for Export.
 
-def from_map(rows, legend):
-    assert len(rows) == 16 and all(len(r) == 16 for r in rows), rows
-    elements, open_runs = [], {}
-    for z in range(17):
-        runs = {}
-        if z < 16:
-            x = 0
-            while x < 16:
-                c, start = rows[z][x], x
-                while x < 16 and rows[z][x] == c:
-                    x += 1
-                runs[(c, start, x)] = True
-        for key, z0 in list(open_runs.items()):
-            if key not in runs:
-                c, x0, x1 = key
-                material, height = legend[c]
-                elements.append(box([x0, 1, z0], [x1, height, z], material))
-                del open_runs[key]
-        for key in runs:
-            open_runs.setdefault(key, z)
+def plate(frame, face, mark, look):
+    elements = [box([3, 0, 3], [13, 1, 13], face),
+                box([3, 1, 3], [13, 2, 4], frame), box([3, 1, 12], [13, 2, 13], frame),
+                box([3, 1, 4], [4, 2, 12], frame), box([12, 1, 4], [13, 2, 12], frame)]
+    if look == "export":
+        elements += [box([5, 1, 5], [11, 1.6, 6], mark), box([5, 1, 10], [11, 1.6, 11], mark),
+                     box([5, 1, 6], [6, 1.6, 10], mark), box([10, 1, 6], [11, 1.6, 10], mark)]
+    else:
+        elements.append(box([6, 1, 6], [10, 1.6, 10], mark))
     return elements
 
 
-def mirrored(quarter):
-    """A full map from its top-left 8x8, mirrored both ways."""
-    top = [row + row[::-1] for row in quarter]
-    return top + top[::-1]
-
-
-def plate(back, rows, legend):
-    elements = [box([0, 0, 0], [16, 1, 16], back)] + from_map(rows, legend)
-    # three quarters of the face, centered: the block behind stays visible around it
-    for e in elements:
-        for corner in ("from", "to"):
-            x, y, z = e[corner]
-            e[corner] = [2 + x * 0.75, y, 2 + z * 0.75]
-    return elements
-
-
-OBS = {"o": ("obsidian_hi", 2.6), "d": ("obsidian_deep", 1.6), "f": ("obsidian", 2.2), "p": ("violet", 2.0), "P": ("violet_hi", 2.4),
-       "v": ("violet_dark", 1.9), "b": ("obsidian", 3)}
-ITEM_IMPORT = mirrored(["oooooooo", "opffdddd", "ofvfdddd", "offvfpff", "odddppfb", "oddppppb", "odddffvP", "odddfbPP"])
-ITEM_EXPORT = mirrored(["oooooooo", "odddddpp", "odpppdpp", "odppddff", "odpdpdfP", "oddddfPd", "oppffPdd", "oppfPddd"])
-
-CU = {"c": ("copper", 2.2), "h": ("copper_hi", 2.6), "k": ("copper_dark", 2.5), "r": ("copper_dark", 2.8), "t": ("teal", 2.3),
-      "T": ("teal_hi", 2.4), "u": ("teal_dark", 1.9), "v": ("void", 1.5), "H": ("copper_hi", 3)}
-FLUID_IMPORT = mirrored(["hhhhhhut", "hccccchH", "hcrccckk", "hcccccku", "hcccccku", "hcccccku", "uuccccku", "tTccccku"])
-FLUID_EXPORT = mirrored(["hhhhhhhh", "hccccccc", "hcrccccc", "hccccccc", "hccccccc", "hcccccHH", "hccccHHu", "hccccHuv"])
-
-PW = {"R": ("rust", 2.6), "D": ("rust_dark", 2.3), "G": ("amber", 3), "S": ("spark", 2.0), "A": ("amber", 1.9), "i": ("ink", 2.3),
-      "s": ("slate", 2.4), "x": ("char", 1.4), "X": ("spark", 3)}
-POWER_IMPORT = mirrored(["RRRRRisS", "RGRRRisS", "RRDDDDxS", "RRDxSSSS", "RRDxSxxx", "iiDxSxSS", "ssxxSxSx", "SSSSSASx"])
-POWER_EXPORT = mirrored(["RRRRRisS", "RGRRRisS", "RRDDDDxS", "RRDxSSSS", "RRDxSxxA", "iiDxSxxx", "ssXXSxxx", "SSXXSxxx"])
-
-PLATES = {
-    "item_import_translocator": ("obsidian", ITEM_IMPORT, OBS), "item_export_translocator": ("obsidian", ITEM_EXPORT, OBS),
-    "fluid_import_translocator": ("copper_dark", FLUID_IMPORT, CU), "fluid_export_translocator": ("copper_dark", FLUID_EXPORT, CU),
-    "power_import_translocator": ("rust_dark", POWER_IMPORT, PW), "power_export_translocator": ("rust_dark", POWER_EXPORT, PW),
+KINDS = {
+    # frame, face, lit mark, unlit mark
+    "item": ("obsidian_hi", "obsidian_deep", "violet", "steel"),
+    "fluid": ("copper_hi", "copper_dark", "teal", "char"),
+    "power": ("rust", "rust_dark", "spark", "slate"),
 }
-
-def unlit(rows, legend, swaps):
-    return rows, {key: (swaps.get(material, material), height) for key, (material, height) in legend.items()}
-
-
-PLATES.update({
-    "item_off_translocator": ("obsidian", *unlit(ITEM_IMPORT, OBS, {"violet": "obsidian_hi", "violet_hi": "steel", "violet_dark": "obsidian_hi"})),
-    "fluid_off_translocator": ("copper_dark", *unlit(FLUID_IMPORT, CU, {"teal": "char", "teal_hi": "steel", "teal_dark": "ink"})),
-    "power_off_translocator": ("rust_dark", *unlit(POWER_IMPORT, PW, {"spark": "slate", "amber": "rust", "gold": "rust"})),
-})
+PLATES = {f"{kind}_{look}_translocator": plate(frame, face, unlit if look == "off" else lit, look)
+          for kind, (frame, face, lit, unlit) in KINDS.items() for look in ("off", "import", "export")}
 
 # FACING is the side the host block is on; the model is drawn lying on the floor (host below).
 TURNS = {"down": {}, "up": {"x": 180}, "north": {"x": 270}, "south": {"x": 90}, "west": {"x": 90, "y": 90}, "east": {"x": 90, "y": 270}}
@@ -205,7 +156,7 @@ def linker():
 
 
 LINKER_DISPLAY = {
-    "gui": {"rotation": [20, 35, -45], "translation": [0, -1.2, 0], "scale": [0.78, 0.78, 0.78]},
+    "gui": {"rotation": [20, 35, -45], "translation": [0, -1.5, 0], "scale": [0.92, 0.92, 0.92]},
     "ground": {"translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]},
     "fixed": {"rotation": [0, 0, -45], "scale": [0.75, 0.75, 0.75]},
     "thirdperson_righthand": {"rotation": [20, 0, 0], "translation": [0, 3, 1], "scale": [0.6, 0.6, 0.6]},
@@ -389,12 +340,12 @@ def guide_pictures():
 
 def main():
     guide_pictures()
-    for name, (back, rows, legend) in PLATES.items():
-        atlas, elements = bake(plate(back, rows, legend))
+    for name, boxes in PLATES.items():
+        atlas, elements = bake(boxes)
         save(atlas, ASSETS / "textures" / "block" / f"{name}.png")
         write(ASSETS / "models" / "block" / f"{name}.json", {"parent": "minecraft:block/block", "ambientocclusion": False,
-              "textures": {"atlas": f"{ID}:block/{name}", "particle": f"{ID}:block/{name}"}, "elements": elements,
-              "display": {"gui": {"rotation": [60, 45, 0], "translation": [0, 2.5, 0], "scale": [0.68, 0.68, 0.68]}}})
+              "gui_light": "front", "textures": {"atlas": f"{ID}:block/{name}", "particle": f"{ID}:block/{name}"}, "elements": elements,
+              "display": {"gui": {"rotation": [90, 0, 0], "scale": [1.45, 1.45, 1.45]}}})
     for kind in ("item", "fluid", "power"):
         name = f"{kind}_translocator"
         parts = []
