@@ -63,6 +63,7 @@ repositories {
 
 dependencies {
     implementation "com.itmecasey:barelycore:${minecraft_version}-neoforge-${barelycore_version}"
+    implementation "com.itmecasey:arceffects:${minecraft_version}-neoforge-${arceffects_version}"
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -79,7 +80,7 @@ tasks.withType(Test).configureEach {
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     var replaceProperties = [
         minecraft_version_range: minecraft_version_range, neo_version_range: neo_version_range,
-        loader_version_range: loader_version_range, barelycore_version: barelycore_version,
+        loader_version_range: loader_version_range, barelycore_version: barelycore_version, arceffects_version: arceffects_version,
         mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
         mod_authors: mod_authors, mod_description: mod_description,
     ]

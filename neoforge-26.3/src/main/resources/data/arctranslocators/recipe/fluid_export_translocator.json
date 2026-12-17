@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CRC",
+    "CBC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:bucket",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "arctranslocators:fluid_export_translocator"
+  }
+}

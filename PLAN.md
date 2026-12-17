@@ -31,7 +31,7 @@ Casey's source spec and art: `arc_translocators_asset_pack.zip` in Downloads (DE
 - Power: every tick; 250/1k/4k/16k/64k FE/t by Capacity, times 1/2/4/8/16 by Speed; buffer 10k/40k/160k/640k/2.56M FE.
 - Settings screen: upgrade slots, redstone mode (ignored / requires / inverted), arbitration (round-robin / priority / first available), link list with per-link unlink, and for items and fluids 9 filter slots with whitelist/blacklist on both Import and Export.
 - Edges: a full or unloaded destination pauses the transfer without loss; breaking a plate or its host block drops the plate, its upgrades and any buffered items and removes its links; no chunk loading; works on a dedicated server with several players.
-- Beams: plasma for items with item icons traveling along them, water beam tinted to the fluid, lightning for power scaling with throughput. Hidden while idle; holding the Linker shows nearby links dim.
+- Beams: plasma for items with item icons traveling along them, water beam tinted to the fluid, lightning for power scaling with throughput. Beams curve naturally, never straight lines (Casey, 2026-12-16), and riding items follow the curve. Hidden while idle; holding the Linker shows nearby links dim.
 
 ## First iteration
 Everything in the spec on NeoForge 26.3: all six plates, linker, settings screen, upgrades, filters, redstone, arbitration, range rules, beams, guide book. BEI/JEI/REI/EMI, SMWTI or Jade, ModJS and KubeJS integration before the first release, per the studio standard.

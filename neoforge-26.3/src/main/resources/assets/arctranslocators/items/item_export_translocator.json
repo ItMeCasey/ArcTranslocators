@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arctranslocators:block/item_export_translocator"
+  }
+}

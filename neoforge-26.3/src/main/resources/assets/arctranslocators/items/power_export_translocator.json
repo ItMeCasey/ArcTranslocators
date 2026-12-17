@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arctranslocators:block/power_export_translocator"
+  }
+}

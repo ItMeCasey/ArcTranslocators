@@ -1,0 +1,655 @@
+package com.itmecasey.arctranslocators.plate;
+
+import com.itmecasey.arctranslocators.Kind;
+import com.itmecasey.arctranslocators.Menus;
+import com.itmecasey.arctranslocators.ModContent;
+import com.itmecasey.arctranslocators.Rates;
+import com.itmecasey.barelycore.api.compat.BarelyCoreEnergyStorage;
+import com.itmecasey.barelycore.api.compat.BarelyCoreFluidStack;
+import com.itmecasey.barelycore.api.compat.BarelyCoreFluidStorage;
+import com.itmecasey.barelycore.api.compat.BarelyCoreItemStorage;
+import com.itmecasey.barelycore.api.compat.BarelyCoreTransfers;
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+/**
+ * One faceplate. An Import plate pulls from its host block into a buffer and pushes the buffer through its links into the
+ * host blocks of Export plates; an Export plate only decides what it accepts.
+ */
+public class PlateBlockEntity extends BlockEntity {
+    public static final int FILTERS = 9;
+    public static final int MAX_LINKS = 32;
+    public static final int ROUND_ROBIN = 0;
+    public static final int PRIORITY = 1;
+    public static final int FIRST_AVAILABLE = 2;
+
+    public enum LinkResult { LINKED, EXISTS, FULL }
+
+    private final SimpleContainer upgrades = new SimpleContainer(3) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            PlateBlockEntity.this.changed();
+        }
+    };
+    /** The other ends, in priority order. */
+    private final List<BlockPos> links = new ArrayList<>();
+    private final List<String> filter = new ArrayList<>(Collections.nCopies(FILTERS, ""));
+    private boolean blacklist;
+    private int redstone;
+    private int arbitration = ROUND_ROBIN;
+
+    private final NonNullList<ItemStack> items = NonNullList.withSize(64, ItemStack.EMPTY);
+    private BarelyCoreFluidStack fluid = BarelyCoreFluidStack.EMPTY;
+    private int energy;
+
+    private int cursor;
+    private final Map<BlockPos, Long> served = new HashMap<>();
+    private final Map<BlockPos, Long> pulsed = new HashMap<>();
+
+    public PlateBlockEntity(BlockPos pos, BlockState state) {
+        super(ModContent.plateType(), pos, state);
+    }
+
+    public Kind kind() {
+        return ((PlateBlock) getBlockState().getBlock()).kind();
+    }
+
+    public boolean isImport() {
+        return ((PlateBlock) getBlockState().getBlock()).isImport();
+    }
+
+    public Direction facing() {
+        return getBlockState().getValue(PlateBlock.FACING);
+    }
+
+    public SimpleContainer upgrades() {
+        return upgrades;
+    }
+
+    public List<BlockPos> links() {
+        return Collections.unmodifiableList(links);
+    }
+
+    public List<String> filter() {
+        return Collections.unmodifiableList(filter);
+    }
+
+    public boolean blacklist() {
+        return blacklist;
+    }
+
+    public int redstone() {
+        return redstone;
+    }
+
+    public int arbitration() {
+        return arbitration;
+    }
+
+    private int upgrade(int slot) {
+        ItemStack stack = upgrades.getItem(slot);
+        return stack.is(ModContent.items().get(PlateMenu.UPGRADES.get(slot))) ? stack.getCount() : 0;
+    }
+
+    /** Whether a link from this plate to {@code other} is short enough for the Import end's Range upgrades. */
+    public boolean inRange(BlockPos other) {
+        PlateBlockEntity source = this;
+        if (!isImport()) {
+            if (level == null || !level.isLoaded(other) || !(level.getBlockEntity(other) instanceof PlateBlockEntity peer)) {
+                return true;
+            }
+            source = peer;
+        }
+        BlockPos a = worldPosition;
+        return Rates.inRange(a.getX() - other.getX(), a.getY() - other.getY(), a.getZ() - other.getZ(), source.upgrade(2));
+    }
+
+    public void open(ServerPlayer player) {
+        prune();
+        sync();
+        Menus.PLATE.open(player, Component.translatable(getBlockState().getBlock().getDescriptionId()), worldPosition,
+                (id, inventory, p) -> new PlateMenu(id, inventory, worldPosition));
+    }
+
+    public LinkResult link(PlateBlockEntity export) {
+        BlockPos other = export.worldPosition;
+        if (links.contains(other) && export.links.contains(worldPosition)) {
+            return LinkResult.EXISTS;
+        }
+        if ((!links.contains(other) && links.size() >= MAX_LINKS)
+                || (!export.links.contains(worldPosition) && export.links.size() >= MAX_LINKS)) {
+            return LinkResult.FULL;
+        }
+        if (!links.contains(other)) {
+            links.add(other);
+        }
+        if (!export.links.contains(worldPosition)) {
+            export.links.add(worldPosition);
+        }
+        sync();
+        export.sync();
+        return LinkResult.LINKED;
+    }
+
+    public void unlink(BlockPos other) {
+        links.remove(other);
+        if (level != null && level.isLoaded(other) && level.getBlockEntity(other) instanceof PlateBlockEntity peer
+                && peer.links.remove(worldPosition)) {
+            peer.sync();
+        }
+        sync();
+    }
+
+    public void raise(int index) {
+        if (index > 0 && index < links.size()) {
+            Collections.swap(links, index, index - 1);
+            sync();
+        }
+    }
+
+    public void cycleRedstone() {
+        redstone = (redstone + 1) % 3;
+        sync();
+    }
+
+    public void cycleArbitration() {
+        arbitration = (arbitration + 1) % 3;
+        cursor = 0;
+        sync();
+    }
+
+    public void toggleBlacklist() {
+        blacklist = !blacklist;
+        sync();
+    }
+
+    public void setFilter(int slot, String id) {
+        if (slot >= 0 && slot < FILTERS) {
+            filter.set(slot, id);
+            sync();
+        }
+    }
+
+    /** Drops links whose loaded other end is no longer a matching plate that links back. */
+    private void prune() {
+        if (level == null) {
+            return;
+        }
+        boolean removed = links.removeIf(other -> level.isLoaded(other)
+                && !(level.getBlockEntity(other) instanceof PlateBlockEntity peer && peer.kind() == kind()
+                        && peer.isImport() != isImport() && peer.links.contains(worldPosition)));
+        if (removed) {
+            sync();
+        }
+    }
+
+    private void changed() {
+        if (level != null && !level.isClientSide()) {
+            setChanged();
+        }
+    }
+
+    private void sync() {
+        if (level != null && !level.isClientSide()) {
+            setChanged();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private boolean enabled() {
+        return switch (redstone) {
+            case 1 -> level.hasNeighborSignal(worldPosition);
+            case 2 -> !level.hasNeighborSignal(worldPosition);
+            default -> true;
+        };
+    }
+
+    private boolean passes(String id) {
+        boolean empty = true;
+        for (String entry : filter) {
+            if (!entry.isEmpty()) {
+                empty = false;
+                if (entry.equals(id)) {
+                    return !blacklist;
+                }
+            }
+        }
+        return empty || blacklist;
+    }
+
+    private static String id(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    private static String id(Fluid value) {
+        return BuiltInRegistries.FLUID.getKey(value).toString();
+    }
+
+    private BlockPos host() {
+        return worldPosition.relative(facing());
+    }
+
+    public void serverTick() {
+        if ((level.getGameTime() + Math.floorMod(worldPosition.asLong(), 20L)) % Rates.interval(kind(), upgrade(0)) != 0) {
+            return;
+        }
+        operate();
+    }
+
+    /** One pull and one push. */
+    public void operate() {
+        if (!(level instanceof ServerLevel server) || !isImport()) {
+            return;
+        }
+        if (server.getGameTime() % 40 == 0) {
+            prune();
+        }
+        if (!enabled() || !level.isLoaded(host())) {
+            return;
+        }
+        List<PlateBlockEntity> targets = targets();
+        if (targets.isEmpty()) {
+            return;
+        }
+        int batch = Rates.batch(kind(), upgrade(0), upgrade(1));
+        switch (kind()) {
+            case ITEM -> {
+                pullItems(targets, batch);
+                pushItems(server, targets, batch);
+            }
+            case FLUID -> {
+                pullFluid(targets, batch);
+                pushFluid(server, targets, batch);
+            }
+            case POWER -> {
+                pullEnergy(batch);
+                pushEnergy(server, targets, batch);
+            }
+        }
+    }
+
+    /** Linked Export plates that can be delivered to right now, in the order this plate's arbitration tries them. */
+    private List<PlateBlockEntity> targets() {
+        List<PlateBlockEntity> out = new ArrayList<>();
+        for (BlockPos other : links) {
+            if (level.isLoaded(other) && inRange(other) && level.getBlockEntity(other) instanceof PlateBlockEntity peer
+                    && !peer.isImport() && peer.kind() == kind() && peer.links.contains(worldPosition)
+                    && peer.enabled() && level.isLoaded(peer.host())) {
+                out.add(peer);
+            }
+        }
+        if (arbitration == ROUND_ROBIN && out.size() > 1) {
+            Collections.rotate(out, -(cursor % out.size()));
+        }
+        return out;
+    }
+
+    private boolean holdsSomething() {
+        return switch (kind()) {
+            case ITEM -> items.stream().anyMatch(stack -> !stack.isEmpty());
+            case FLUID -> !fluid.isEmpty();
+            case POWER -> energy > 0;
+        };
+    }
+
+    /** For an Export plate fed by several Imports: whether it is this Import's turn. */
+    private boolean admits(PlateBlockEntity source) {
+        if (arbitration == FIRST_AVAILABLE || links.size() < 2) {
+            return true;
+        }
+        for (BlockPos other : links) {
+            if (other.equals(source.worldPosition)) {
+                if (arbitration == PRIORITY) {
+                    return true;
+                }
+                continue;
+            }
+            if (!level.isLoaded(other) || !(level.getBlockEntity(other) instanceof PlateBlockEntity rival) || !rival.isImport()
+                    || !rival.holdsSomething() || !rival.enabled() || !rival.inRange(worldPosition) || !rival.offers(this)) {
+                continue;
+            }
+            if (arbitration == PRIORITY) {
+                return false;
+            }
+            long now = level.getGameTime();
+            long mine = served.getOrDefault(source.worldPosition, Long.MIN_VALUE);
+            long theirs = served.getOrDefault(other, Long.MIN_VALUE);
+            // a rival that has waited longer goes first, unless it has had a second and delivered nothing
+            if (theirs < mine && now - mine < 20) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether anything in this Import's buffer would pass that Export's filter. */
+    private boolean offers(PlateBlockEntity export) {
+        return switch (kind()) {
+            case ITEM -> items.stream().anyMatch(stack -> !stack.isEmpty() && export.passes(id(stack)));
+            case FLUID -> !fluid.isEmpty() && export.passes(id(fluid.fluid()));
+            case POWER -> energy > 0;
+        };
+    }
+
+    private void delivered(ServerLevel server, PlateBlockEntity target, String what, int moved, int batch) {
+        long now = server.getGameTime();
+        target.served.put(worldPosition, now);
+        if (arbitration == ROUND_ROBIN) {
+            cursor++;
+        }
+        Long last = pulsed.get(target.worldPosition);
+        if (last == null || now - last >= 8) {
+            pulsed.put(target.worldPosition, now);
+            int intensity = (int) Math.min(100, moved * 100L / Math.max(1, batch));
+            BarelyCorePayloads.sendToTracking(server, worldPosition, new PulsePayload(worldPosition, target.worldPosition, what, intensity));
+        }
+        setChanged();
+    }
+
+    private boolean wanted(List<PlateBlockEntity> targets, String id) {
+        for (PlateBlockEntity target : targets) {
+            if (target.passes(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void pullItems(List<PlateBlockEntity> targets, int batch) {
+        int room = Math.min(batch, Rates.buffer(Kind.ITEM, 0) - bufferedItems());
+        if (room <= 0) {
+            return;
+        }
+        BarelyCoreItemStorage source = BarelyCoreTransfers.items(level, host(), facing().getOpposite());
+        if (source == null) {
+            return;
+        }
+        for (int slot = 0; slot < source.size() && room > 0; slot++) {
+            ItemStack seen = source.extract(slot, room, true);
+            if (seen.isEmpty() || !passes(id(seen))) {
+                continue;
+            }
+            // only take what some destination has room for right now
+            int fits = 0;
+            for (PlateBlockEntity target : targets) {
+                if (!target.passes(id(seen))) {
+                    continue;
+                }
+                BarelyCoreItemStorage sink = BarelyCoreTransfers.items(level, target.host(), target.facing().getOpposite());
+                if (sink != null) {
+                    fits = Math.max(fits, seen.getCount() - sink.insert(seen.copy(), true).getCount());
+                }
+            }
+            if (fits <= 0) {
+                continue;
+            }
+            ItemStack taken = source.extract(slot, fits, false);
+            if (!taken.isEmpty()) {
+                room -= taken.getCount();
+                buffer(taken);
+            }
+        }
+    }
+
+    private void buffer(ItemStack taken) {
+        for (ItemStack stack : items) {
+            if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, taken)) {
+                int add = Math.min(taken.getCount(), stack.getMaxStackSize() - stack.getCount());
+                stack.grow(add);
+                taken.shrink(add);
+            }
+        }
+        for (int i = 0; i < items.size() && !taken.isEmpty(); i++) {
+            if (items.get(i).isEmpty()) {
+                items.set(i, taken.split(taken.getMaxStackSize()));
+            }
+        }
+        if (!taken.isEmpty() && level != null) {
+            Block.popResource(level, worldPosition, taken);
+        }
+        setChanged();
+    }
+
+    private void pushItems(ServerLevel server, List<PlateBlockEntity> targets, int batch) {
+        int left = batch;
+        for (PlateBlockEntity target : targets) {
+            if (left <= 0) {
+                break;
+            }
+            if (!target.admits(this)) {
+                continue;
+            }
+            BarelyCoreItemStorage sink = BarelyCoreTransfers.items(level, target.host(), target.facing().getOpposite());
+            if (sink == null) {
+                continue;
+            }
+            int moved = 0;
+            String shown = "";
+            for (int i = 0; i < items.size() && left > 0; i++) {
+                ItemStack stack = items.get(i);
+                if (stack.isEmpty() || !target.passes(id(stack))) {
+                    continue;
+                }
+                int offer = Math.min(left, stack.getCount());
+                int accepted = offer - sink.insert(stack.copyWithCount(offer), false).getCount();
+                if (accepted > 0) {
+                    shown = id(stack);
+                    stack.shrink(accepted);
+                    moved += accepted;
+                    left -= accepted;
+                }
+            }
+            if (moved > 0) {
+                delivered(server, target, shown, moved, batch);
+            }
+        }
+    }
+
+    private void pullFluid(List<PlateBlockEntity> targets, int batch) {
+        int space = Rates.buffer(Kind.FLUID, upgrade(1)) - fluid.amount();
+        int room = Math.min(batch, space);
+        if (room <= 0) {
+            return;
+        }
+        BarelyCoreFluidStorage source = BarelyCoreTransfers.fluids(level, host(), facing().getOpposite());
+        if (source == null) {
+            return;
+        }
+        for (int tank = 0; tank < source.size(); tank++) {
+            BarelyCoreFluidStack seen = source.getStack(tank);
+            if (seen.isEmpty() || !passes(id(seen.fluid())) || !wanted(targets, id(seen.fluid()))) {
+                continue;
+            }
+            if (!fluid.isEmpty() && (fluid.fluid() != seen.fluid() || !fluid.components().equals(seen.components()))) {
+                continue;
+            }
+            // containers that only empty a bucket at a time are asked for a whole bucket when the buffer can hold one
+            int ask = room;
+            BarelyCoreFluidStack can = source.extract(tank, ask, true);
+            if (can.isEmpty() && space >= 1000) {
+                ask = 1000;
+                can = source.extract(tank, ask, true);
+            }
+            if (can.isEmpty()) {
+                continue;
+            }
+            BarelyCoreFluidStack taken = source.extract(tank, ask, false);
+            if (!taken.isEmpty()) {
+                fluid = new BarelyCoreFluidStack(taken.fluid(), taken.components(), fluid.amount() + taken.amount());
+                setChanged();
+                return;
+            }
+        }
+    }
+
+    private void pushFluid(ServerLevel server, List<PlateBlockEntity> targets, int batch) {
+        int left = batch;
+        for (PlateBlockEntity target : targets) {
+            if (left <= 0 || fluid.isEmpty()) {
+                break;
+            }
+            String id = id(fluid.fluid());
+            if (!target.passes(id) || !target.admits(this)) {
+                continue;
+            }
+            BarelyCoreFluidStorage sink = BarelyCoreTransfers.fluids(level, target.host(), target.facing().getOpposite());
+            if (sink == null) {
+                continue;
+            }
+            int accepted = sink.insert(new BarelyCoreFluidStack(fluid.fluid(), fluid.components(), Math.min(left, fluid.amount())), false);
+            if (accepted <= 0 && fluid.amount() >= 1000) {
+                accepted = sink.insert(new BarelyCoreFluidStack(fluid.fluid(), fluid.components(), 1000), false);
+            }
+            if (accepted > 0) {
+                left -= accepted;
+                int rest = fluid.amount() - accepted;
+                fluid = rest <= 0 ? BarelyCoreFluidStack.EMPTY : new BarelyCoreFluidStack(fluid.fluid(), fluid.components(), rest);
+                delivered(server, target, id, accepted, batch);
+            }
+        }
+    }
+
+    private void pullEnergy(int batch) {
+        int room = Math.min(batch, Rates.buffer(Kind.POWER, upgrade(1)) - energy);
+        if (room <= 0) {
+            return;
+        }
+        BarelyCoreEnergyStorage source = BarelyCoreTransfers.energy(level, host(), facing().getOpposite());
+        if (source == null) {
+            return;
+        }
+        int taken = source.extract(room, false);
+        if (taken > 0) {
+            energy += taken;
+            setChanged();
+        }
+    }
+
+    private void pushEnergy(ServerLevel server, List<PlateBlockEntity> targets, int batch) {
+        int left = batch;
+        for (PlateBlockEntity target : targets) {
+            if (left <= 0 || energy <= 0) {
+                break;
+            }
+            if (!target.admits(this)) {
+                continue;
+            }
+            BarelyCoreEnergyStorage sink = BarelyCoreTransfers.energy(level, target.host(), target.facing().getOpposite());
+            if (sink == null) {
+                continue;
+            }
+            int accepted = sink.insert(Math.min(left, energy), false);
+            if (accepted > 0) {
+                left -= accepted;
+                energy -= accepted;
+                delivered(server, target, "", accepted, batch);
+            }
+        }
+    }
+
+    public int bufferedItems() {
+        int held = 0;
+        for (ItemStack stack : items) {
+            held += stack.getCount();
+        }
+        return held;
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        Containers.dropContents(level, pos, upgrades);
+        Containers.dropContents(level, pos, items);
+        items.clear();
+        upgrades.clearContent();
+        for (BlockPos other : List.copyOf(links)) {
+            if (level.isLoaded(other) && level.getBlockEntity(other) instanceof PlateBlockEntity peer && peer.links.remove(pos)) {
+                peer.sync();
+            }
+        }
+        links.clear();
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("links", BlockPos.CODEC.listOf(), List.copyOf(links));
+        output.store("filter", Codec.STRING.listOf(), List.copyOf(filter));
+        output.putBoolean("blacklist", blacklist);
+        output.putInt("redstone", redstone);
+        output.putInt("arbitration", arbitration);
+        ContainerHelper.saveAllItems(output.child("upgrades"), upgrades.getItems());
+        ContainerHelper.saveAllItems(output.child("buffer"), items);
+        output.putInt("energy", energy);
+        if (!fluid.isEmpty()) {
+            output.putString("fluid", id(fluid.fluid()));
+            output.putInt("fluid_amount", fluid.amount());
+            output.store("fluid_components", DataComponentPatch.CODEC, fluid.components());
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        links.clear();
+        input.read("links", BlockPos.CODEC.listOf()).ifPresent(links::addAll);
+        List<String> saved = input.read("filter", Codec.STRING.listOf()).orElse(List.of());
+        for (int i = 0; i < FILTERS; i++) {
+            filter.set(i, i < saved.size() ? saved.get(i) : "");
+        }
+        blacklist = input.getBooleanOr("blacklist", false);
+        redstone = input.getIntOr("redstone", 0);
+        arbitration = input.getIntOr("arbitration", ROUND_ROBIN);
+        upgrades.getItems().clear();
+        ContainerHelper.loadAllItems(input.childOrEmpty("upgrades"), upgrades.getItems());
+        items.clear();
+        ContainerHelper.loadAllItems(input.childOrEmpty("buffer"), items);
+        energy = input.getIntOr("energy", 0);
+        int amount = input.getIntOr("fluid_amount", 0);
+        fluid = amount <= 0 ? BarelyCoreFluidStack.EMPTY : new BarelyCoreFluidStack(
+                BuiltInRegistries.FLUID.getValue(Identifier.parse(input.getStringOr("fluid", "minecraft:empty"))),
+                input.read("fluid_components", DataComponentPatch.CODEC).orElse(DataComponentPatch.EMPTY), amount);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

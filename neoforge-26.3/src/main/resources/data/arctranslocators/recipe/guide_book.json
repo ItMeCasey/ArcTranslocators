@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "arctranslocators:guide_book"
+  }
+}

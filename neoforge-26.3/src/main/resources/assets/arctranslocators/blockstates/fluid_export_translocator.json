@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "arctranslocators:block/fluid_export_translocator"
+    },
+    "facing=up": {
+      "model": "arctranslocators:block/fluid_export_translocator",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "arctranslocators:block/fluid_export_translocator",
+      "x": 270
+    },
+    "facing=south": {
+      "model": "arctranslocators:block/fluid_export_translocator",
+      "x": 90
+    },
+    "facing=west": {
+      "model": "arctranslocators:block/fluid_export_translocator",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east": {
+      "model": "arctranslocators:block/fluid_export_translocator",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

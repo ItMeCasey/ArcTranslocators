@@ -30,3 +30,10 @@ description='''${mod_description}'''
     versionRange="[${barelycore_version},)"
     ordering="AFTER"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="arceffects"
+    type="required"
+    versionRange="[${arceffects_version},)"
+    ordering="AFTER"
+    side="BOTH"
