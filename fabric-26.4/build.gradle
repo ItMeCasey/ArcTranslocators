@@ -101,7 +101,6 @@ repositories {
 }
 dependencies {
     implementation "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
-    include "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
     implementation "com.itmecasey:arceffects:${minecraft_version}-fabric-${arceffects_version}"
     compileOnly 'curse.maven:architectury-api-419699:9111315'
     compileOnly 'curse.maven:jade-324717:10322690'
