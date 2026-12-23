@@ -38,4 +38,4 @@ Spend: none
 - [x] First release v2026.12.1 on GitHub and uploaded to CurseForge as beta, 15 files (w:2)
 - [~] Live on CurseForge (project is in moderation) (w:1)
 - [x] Discord channels (w:1)
-- [~] Release the NeoForge 26.x logo warning fix (fixed, waiting for Casey) (w:1)
+- [x] 2026.12.2 released: NeoForge 26.x logo warning (w:1)
