@@ -139,8 +139,8 @@ def main():
         print('ERROR   ' + e)
     print('\ncore-usage: %d source files, %d Core imports, %d error(s), %d warning(s)' % (files_seen, core_imports, len(errors), len(warnings)))
     if errors:
-        print('Fix: use the Core class named above (docs/USING.md in Barely Core). If Core cannot do it, add it to Core first,\n'
-              'release Core and require that version. A justified exception gets "// core-bypass: <reason>" on or above the line.')
+        print('Fix: use the Core class named above (docs/USING.md in Barely Core). Core is only for functionality shared\n'
+              'across loaders and versions: what pertains to just this mod stays in the mod with "// core-bypass: <reason>" on or above the line.')
     sys.exit(1 if errors else 0)
 
 
